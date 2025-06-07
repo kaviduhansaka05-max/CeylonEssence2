@@ -20,7 +20,8 @@
     <string name="login_to_acc">login to your account</string>
     <string name="fullnamelogin">User Name</string>
     <string name="passwordlogin">Password</string>
-
+<!--homepage-->
+    <string name="searchbar">Search product</string>
     <!--Prodcut page-->
     <string name="bottom_product">Product</string>
 

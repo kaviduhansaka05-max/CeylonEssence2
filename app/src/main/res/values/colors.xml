@@ -11,6 +11,7 @@
     <color name="Secondary_dark_shade">#EDEBEB</color>
     <color name="Secondary_text_colour">#4E4A4A</color>
     <color name="Splashscreen">#ca4d67</color>
+    <color name="Searchbar">#f0f0f0</color>
 
 </resources>
 
