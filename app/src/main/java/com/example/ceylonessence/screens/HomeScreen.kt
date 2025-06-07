@@ -4,33 +4,60 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.ceylonessence.R
-import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.res.stringResource
+import com.example.ceylonessence.ui.theme.ShopByCategoryTextStyle
 
 @Composable
 fun HomeScreen(navController: NavHostController) {
-    Box(
-        modifier = Modifier
-    ) {
+
+    @Composable
+    fun CategoryIconItem(iconRes: Int, label: String) {
+        val imageSize = 80.dp // Bigger images for better visibility
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier
+                .width(90.dp)
+                .padding(4.dp)
+        ) {
+            Image(
+                painter = painterResource(id = iconRes),
+                contentDescription = label,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(imageSize)
+                    .clip(RoundedCornerShape(12.dp))
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.Black
+            )
+        }
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .padding(start = 16.dp, end = 16.dp, top = 50.dp)
-                .clip(RoundedCornerShape(16.dp)) // All four corners rounded
-                .height(400.dp)
         ) {
+
             // Search bar
             var searchQuery by remember { mutableStateOf("") }
 
@@ -45,7 +72,7 @@ fun HomeScreen(navController: NavHostController) {
                 },
                 leadingIcon = {
                     Icon(
-                        painter = painterResource(id = R.drawable.search), // Replace with your search icon drawable
+                        painter = painterResource(id = R.drawable.search),
                         contentDescription = "Search",
                         modifier = Modifier.size(20.dp)
                     )
@@ -53,29 +80,52 @@ fun HomeScreen(navController: NavHostController) {
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
                 colors = TextFieldDefaults.colors(
-                    focusedContainerColor = colorResource(id = R.color.Searchbar), // soft background
-                    focusedIndicatorColor = Color.Transparent, // remove underline
-                    unfocusedIndicatorColor = Color.Transparent // remove underline
+                    focusedContainerColor = colorResource(id = R.color.Searchbar),
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(8.dp)
             )
 
-
-            // Carousel below the search bar
+            // Carousel placeholder
             CarouselView()
 
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(0.8f) // Example: takes 80% of the width
-                    .height(250.dp)
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Column(
+                horizontalAlignment = Alignment.Start,
+                modifier = Modifier.fillMaxWidth()
             ) {
+                Text(
+                    text = stringResource(id = R.string.shop_by_catogary),
+                    style = ShopByCategoryTextStyle,
+                    modifier = Modifier
+                        .padding(start = 8.dp, bottom = 12.dp)
+                )
 
+                // List of categories with icon and label
+                val categories = listOf(
+                    R.drawable. catogary2 to R.string.catogary1,
+                    R.drawable.catogary1 to R.string.catogary2,
+                    R.drawable.catogary3 to R.string.catogary3,
+                    R.drawable.catogary4 to R.string.catogary4,
+                    R.drawable.catogary5 to R.string.catogary5,
+                    R.drawable.cosmetics6 to R.string.catogary6,
+
+                )
+
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = 8.dp)
+                ) {
+                    items(categories) { category ->
+                        CategoryIconItem(iconRes = category.first, label = category.second)
+                    }
+                }
             }
-        }
-        Column{
-
         }
     }
 }
+

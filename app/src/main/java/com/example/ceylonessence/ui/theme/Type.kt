@@ -16,5 +16,13 @@ val AppTypography = Typography(
         lineHeight = 54.sp,
         letterSpacing = 0.2.sp
     ),
+    // ... other standard text styles
+)
 
+// Define custom styles separately
+val ShopByCategoryTextStyle = TextStyle(
+    fontFamily = FontFamily.Default,
+    fontSize = 20.sp,
+    lineHeight = 54.sp,
+    letterSpacing = 0.2.sp
 )

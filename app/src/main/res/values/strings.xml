@@ -22,6 +22,15 @@
     <string name="passwordlogin">Password</string>
 <!--homepage-->
     <string name="searchbar">Search product</string>
+    <string name="shop_by_catogary">Shop By Catogary</string>
+    <!--home page Shop by catogary-->
+    <string name="catogary1">Body Mist</string>
+    <string name="catogary2">Fragrance</string>
+    <string name="catogary3">Cosmetics</string>
+    <string name="catogary4">Shampoo</string>
+    <string name="catogary5">Skincare</string>
+    <string name="catogary6">Babycare</string>
+
     <!--Prodcut page-->
     <string name="bottom_product">Product</string>
 

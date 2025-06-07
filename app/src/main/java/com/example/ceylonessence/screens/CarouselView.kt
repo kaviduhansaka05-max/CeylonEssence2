@@ -34,8 +34,9 @@ fun CarouselView() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(200.dp),
-        contentAlignment = Alignment.BottomCenter
+            .height(200.dp)
+        .padding(top = 16.dp),
+    contentAlignment = Alignment.BottomCenter
     ) {
         Image(
             painter = painterResource(id = currentItem.imageResId),
@@ -43,7 +44,7 @@ fun CarouselView() {
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxSize()
-                .clip(RoundedCornerShape(16.dp)) // 👈 Rounded corners for image
+                .clip(RoundedCornerShape(16.dp))
         )
 
         if (!currentItem.description.isNullOrEmpty()) {
