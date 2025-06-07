@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">Ceylon Essence</string>
+    <string name="Splash_screen">Welcome to Ceylon Essence</string>
+    <string name="Login_button">login</string>
+    <string name="bottom_home">Home</string>
+    <string name="bottom_login">Login</string>
+    <!-- Splash Screen Texts -->
+    <string name="splash_title_1">Savor the Essence of Ceylon</string>
+    <string name="splash_desc_1">Experience the natural flavors of Sri Lanka,reimagined for your senses</string>
+
+    <string name="splash_title_2">Authentic and Delightful</string>
+    <string name="splash_desc_2">Immerse yourself in the finest Ceylon spices, teas, and fragrances</string>
+
+    <string name="splash_title_3">A Journey of Aromas and Flavors</string>
+    <string name="splash_desc_3">Discover the magic of Ceylon’s traditions in every scent and sip</string>
+
+    <!--login screen texts-->
+
+    <string name="login_header">Welcome Back</string>
+    <string name="login_to_acc">login to your account</string>
+    <string name="fullnamelogin">User Name</string>
+    <string name="passwordlogin">Password</string>
+
+    <!--Prodcut page-->
+    <string name="bottom_product">Product</string>
+
+</resources>
+

@@ -1,0 +1,55 @@
+package com.example.ceylonessence
+
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.example.ceylonessence.screens.SplashScreen
+import com.example.ceylonessence.screens.HomeScreen
+import com.example.ceylonessence.screens.LoginScreen
+import com.example.ceylonessence.screens.ProductScreen
+
+enum class AppScreen {
+    Splash,
+    login,
+    Home,
+    product
+}
+
+@Composable
+fun CeylonEssenceApp(navController: NavHostController = rememberNavController()) {
+    Scaffold(
+        bottomBar = {
+            val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
+            if (currentRoute != AppScreen.Splash.name && currentRoute != AppScreen.login.name) {
+                BottomNavigationBar(navController)
+            }
+        }
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = AppScreen.Splash.name,
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            composable(AppScreen.Splash.name) {
+                SplashScreen(navController)
+            }
+            composable(AppScreen.product.name) {
+                ProductScreen(navController)
+            }
+            composable(AppScreen.login.name) {
+                LoginScreen(navController)
+            }
+            composable(AppScreen.Home.name) {
+                HomeScreen(navController)
+            }
+        }
+    }
+}
+
