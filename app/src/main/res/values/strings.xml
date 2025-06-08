@@ -62,5 +62,25 @@
     <string name="price">Price</string>
     <string name="filter">Filer and sort</string>
 
+    <!--product description-->
+
+        <string name="brand">Brand</string>
+        <string name="brand_value">Moon</string>
+        <string name="code">Code</string>
+        <string name="code_value">Y2d435</string>
+        <string name="leather">Leather</string>
+        <string name="leather_value">100%</string>
+        <string name="color">Color</string>
+        <string name="original_price">$ 29.99</string>
+        <string name="discounted_price">$ 19.99</string>
+        <string name="size">Size</string>
+        <string name="about">About</string>
+        <string name="description">
+   Designed to refresh, hydrate, and uplift, it offers long-lasting freshness and a soft, feminine scent perfect for daily use.
+        </string>
+        <string name="add_to_cart">Add to Cart</string>
+
+
+
 </resources>
 

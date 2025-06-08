@@ -2,6 +2,7 @@ package com.example.ceylonessence.screens
 
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -25,11 +26,11 @@ import com.example.ceylonessence.ui.theme.ShopByCategoryTextStyle
 import androidx.compose.foundation.lazy.grid.items
 import com.example.ceylonessence.Data.DataSource
 
-
 @Composable
 fun ProductItem(
     iconRes: Int,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit // New parameter
 ) {
     Surface(
         shape = RoundedCornerShape(12.dp),
@@ -38,8 +39,8 @@ fun ProductItem(
         modifier = modifier
             .width(180.dp)
             .height(280.dp)
+            .clickable { onClick() } // Now uses the onClick parameter
     ) {
-        // Wrap Image and Icon in a Box
         Box(modifier = Modifier.fillMaxSize()) {
             Image(
                 painter = painterResource(id = iconRes),
@@ -49,7 +50,6 @@ fun ProductItem(
                     .fillMaxSize()
                     .clip(RoundedCornerShape(12.dp))
             )
-
         }
     }
 }
@@ -103,7 +103,10 @@ fun ProductScreen(navController: NavHostController) {
                     contentAlignment = Alignment.Center
                 ) {
                     ProductItem(
-                        iconRes = product.imageResId
+                        iconRes = product.imageResId,
+                        onClick = {
+                            navController.navigate(AppScreen.productdescription.name)
+                        }
                     )
                 }
             }

@@ -22,5 +22,11 @@
     <color name="overlay">#99000000</color>
     <color name="text_on_overlay">#FFFFFF</color>
     <color name="red">#FF0000</color>
+    <color name="primaryPink">#FDD7E4</color>
+    <color name="textPrimary">#000000</color>
+    <color name="textSecondary">#888888</color>
+    <color name="priceRed">#E53935</color>
+    <color name="priceGreen">#2E7D32</color>
+    <color name="cardBackground">#FFFFFF</color>
 </resources>
 
