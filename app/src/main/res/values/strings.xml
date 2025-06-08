@@ -33,6 +33,7 @@
 
     <!--Home page Hot Sellers-->
     <string name="HottsellerTitle">Hot Sellers</string>
+    <string name="Review">Customer Review</string>
     <!--Prodcut page-->
     <string name="bottom_product">Products</string>
 

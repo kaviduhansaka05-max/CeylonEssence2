@@ -27,34 +27,40 @@ import androidx.navigation.NavHostController
 import com.example.ceylonessence.R
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import com.example.ceylonessence.AppScreen
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 @Composable
 fun ProductDescriptionPage(navController: NavHostController) {
     val pink = colorResource(id = R.color.primaryPink)
+    var isExpanded by remember { mutableStateOf(false) }
+
+    val fullDescription = stringResource(R.string.description)
+    val collapsedDescription = if (fullDescription.length > 100) fullDescription.take(100) + "..." else fullDescription
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(pink)
             .verticalScroll(rememberScrollState())
-    )
-    {
-        // Product Image and Top Details
+    ) {
+
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp), // Padding *outside* the card
+                .padding(16.dp),
             shape = RoundedCornerShape(20.dp),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
             Box(modifier = Modifier.background(pink)) {
                 Column {
-
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .padding(16.dp), // Padding for icons only
+                            .padding(16.dp),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         IconButton(onClick = { navController.navigate(AppScreen.product.name) }) {
@@ -68,13 +74,12 @@ fun ProductDescriptionPage(navController: NavHostController) {
                         contentDescription = "Product Image",
                         modifier = Modifier
                             .fillMaxWidth()
-                            .aspectRatio(1f), // Keeps image square
+                            .aspectRatio(1f),
                         contentScale = ContentScale.Crop
                     )
                 }
             }
         }
-
 
         // Product Details Section
         Card(
@@ -84,7 +89,7 @@ fun ProductDescriptionPage(navController: NavHostController) {
             shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
-                // Name and Price
+
                 Row(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
@@ -111,7 +116,6 @@ fun ProductDescriptionPage(navController: NavHostController) {
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Size Options
                 Text(text = stringResource(R.string.size))
                 Row {
                     listOf("S", "M", "L").forEach { size ->
@@ -128,30 +132,41 @@ fun ProductDescriptionPage(navController: NavHostController) {
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // About
-                Text(text = stringResource(R.string.about), fontWeight = FontWeight.Bold)
-                Text(text = stringResource(R.string.description), color = Color.Gray)
+                Text(text = stringResource(R.string.about))
+
+                Text(
+                    text = if (isExpanded) fullDescription else collapsedDescription,
+                    color = Color.Gray
+                )
+
+                TextButton(onClick = { isExpanded = !isExpanded }) {
+                    Text(
+                        text = if (isExpanded) "View Less" else "View More",
+                        color = colorResource(id = R.color.black),
+                        fontSize = 14.sp,
+
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Quantity and Add to Cart
                 Row(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Button(onClick = {},
+                        Button(
+                            onClick = {},
                             colors = ButtonDefaults.buttonColors(containerColor = colorResource(id = R.color.black))
                         ) {
                             Text("-")
                         }
                         Text("2", modifier = Modifier.padding(horizontal = 8.dp))
-                        Button(onClick = {},
+                        Button(
+                            onClick = {},
                             colors = ButtonDefaults.buttonColors(containerColor = colorResource(id = R.color.black))
-                        )
-
-                        {
+                        ) {
                             Text("+")
                         }
                     }
