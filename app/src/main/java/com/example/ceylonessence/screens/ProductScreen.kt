@@ -1,8 +1,11 @@
 package com.example.ceylonessence.screens
 
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -19,6 +22,7 @@ import androidx.navigation.NavHostController
 import com.example.ceylonessence.AppScreen
 import com.example.ceylonessence.R
 import com.example.ceylonessence.ui.theme.ShopByCategoryTextStyle
+import androidx.compose.foundation.lazy.grid.items // For LazyVerticalGrid
 
 @Composable
 fun ProductItem(
@@ -34,7 +38,6 @@ fun ProductItem(
             .clip(RoundedCornerShape(12.dp))
     )
 }
-
 @Composable
 fun ProductScreen(navController: NavHostController) {
     Column(
@@ -44,7 +47,7 @@ fun ProductScreen(navController: NavHostController) {
             .padding(top = 6.dp)
     ) {
         Text(
-            text = stringResource(id = R.string.HottsellerTitle), // Consider renaming this string resource too if it mentions "Hot Seller"
+            text = stringResource(id = R.string.bottom_product), // You can rename this to "Products" if needed
             style = ShopByCategoryTextStyle,
             modifier = Modifier
                 .padding(start = 8.dp, bottom = 16.dp)
@@ -60,15 +63,17 @@ fun ProductScreen(navController: NavHostController) {
             R.drawable.hotseller1
         )
 
-        LazyRow(
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2), // 2 columns
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(0.dp),
-            contentPadding = PaddingValues(horizontal = 0.dp)
+            contentPadding = PaddingValues(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(products) { product: Int ->
+            items(products) { product ->
                 ProductItem(
                     iconRes = product,
-                    imageSize = 220.dp,
+                    imageSize = 300.dp, // Slightly smaller to fit grid nicely
                 )
             }
         }
