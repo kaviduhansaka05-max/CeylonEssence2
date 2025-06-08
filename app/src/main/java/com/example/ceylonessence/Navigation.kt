@@ -10,16 +10,20 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.ceylonessence.screens.CartView
 import com.example.ceylonessence.screens.SplashScreen
 import com.example.ceylonessence.screens.HomeScreen
 import com.example.ceylonessence.screens.LoginScreen
+import com.example.ceylonessence.screens.MyaccountView
 import com.example.ceylonessence.screens.ProductScreen
 
 enum class AppScreen {
     Splash,
     login,
     Home,
-    product
+    product,
+    cart,
+    account
 }
 
 @Composable
@@ -40,8 +44,14 @@ fun CeylonEssenceApp(navController: NavHostController = rememberNavController())
             composable(AppScreen.Splash.name) {
                 SplashScreen(navController)
             }
+            composable(AppScreen.account.name) {
+                MyaccountView(navController)
+            }
             composable(AppScreen.product.name) {
                 ProductScreen(navController)
+            }
+            composable(AppScreen.cart.name) {
+                CartView(navController)
             }
             composable(AppScreen.login.name) {
                 LoginScreen(navController)

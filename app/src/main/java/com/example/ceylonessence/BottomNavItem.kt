@@ -8,12 +8,13 @@ import com.example.ceylonessence.R
 
 data class BottomNavItem(
     val screen: AppScreen,
-    val icon: ImageVector,
+    val iconRes: Int, // drawable image resource
     @StringRes val label: Int
 )
 
 val bottomNavItems = listOf(
-    BottomNavItem(AppScreen.Home, Icons.Default.Home, R.string.bottom_home),
-    BottomNavItem(AppScreen.product, Icons.Default.ShoppingCart, R.string.bottom_product) // Assuming you have a string resource for the product label
+    BottomNavItem(AppScreen.Home, R.drawable.homeicon, R.string.bottom_home),
+    BottomNavItem(AppScreen.product, R.drawable.products, R.string.bottom_product),
+    BottomNavItem(AppScreen.cart, R.drawable.cart, R.string.CartName),
+    BottomNavItem(AppScreen.account, R.drawable.account, R.string.AccountName)
 )
-

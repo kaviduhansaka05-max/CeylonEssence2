@@ -20,7 +20,7 @@
     <string name="login_to_acc">login to your account</string>
     <string name="fullnamelogin">User Name</string>
     <string name="passwordlogin">Password</string>
-<!--homepage-->
+    <!--homepage-->
     <string name="searchbar">Search product</string>
     <string name="shop_by_catogary">Shop By Catogary</string>
     <!--home page Shop by catogary-->
@@ -35,6 +35,30 @@
     <string name="HottsellerTitle">Hot Sellers</string>
     <!--Prodcut page-->
     <string name="bottom_product">Products</string>
+
+    <!--Cart page-->
+    <string name="CartName">Cart</string>
+
+    <!--Account page-->
+    <string name="AccountName">Account</string>
+
+    <!--Shopping Cart-->
+    <string name="Cart_title">Shopping Cart</string>
+
+        <string name="shopping_cart_title">Shopping Cart</string>
+        <string name="product_image_desc">Product image</string>
+        <string name="product_name">Body Spray</string>
+        <string name="product_description">WATER LILLY BODY SPRAY</string>
+        <string name="summary_background_desc">Cart summary background</string>
+        <string name="summary_title">Summary</string>
+        <string name="summary_items">Items</string>
+        <string name="summary_subtotal">Subtotal</string>
+        <string name="summary_shipping">Shipping</string>
+        <string name="summary_shipping_free">Free</string>
+        <string name="summary_total">TOTAL</string>
+        <string name="checkout_button">Checkout</string>
+        <string name="back_to_shop">&lt;Back to shop</string>
+        <string name="Number1">1</string>
 
 </resources>
 

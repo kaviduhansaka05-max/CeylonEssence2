@@ -12,6 +12,14 @@
     <color name="Secondary_text_colour">#4E4A4A</color>
     <color name="Splashscreen">#ca4d67</color>
     <color name="Searchbar">#f0f0f0</color>
-
+    <color name="background">#F5F5F5</color>
+    <color name="item_background">#FFFFFF</color>
+    <color name="border">#DDDDDD</color>
+    <color name="quantity_background">#EEEEEE</color>
+    <color name="button_text">#FFFFFF</color>
+    <color name="text_primary">#212121</color>
+    <color name="text_secondary">#757575</color>
+    <color name="overlay">#99000000</color>
+    <color name="text_on_overlay">#FFFFFF</color>
 </resources>
 
