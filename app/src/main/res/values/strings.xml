@@ -31,6 +31,8 @@
     <string name="catogary5">Skincare</string>
     <string name="catogary6">Babycare</string>
 
+    <!--Home page Hot Sellers-->
+    <string name="HottsellerTitle">Hot Sellers</string>
     <!--Prodcut page-->
     <string name="bottom_product">Product</string>
 

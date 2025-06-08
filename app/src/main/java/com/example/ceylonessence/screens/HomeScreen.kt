@@ -16,23 +16,24 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.ceylonessence.R
 import com.example.ceylonessence.ui.theme.ShopByCategoryTextStyle
-
 @Composable
 fun HomeScreen(navController: NavHostController) {
 
     @Composable
-    fun CategoryIconItem(iconRes: Int, label: String) {
-        val imageSize = 80.dp // Bigger images for better visibility
+    fun CategoryIconItem(
+        iconRes: Int,
+        label: String,
+        imageSize: Dp = 60.dp // default size is 60.dp if not specified
+    ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
-            modifier = Modifier
-                .width(90.dp)
-                .padding(4.dp)
+            modifier = Modifier.width(120.dp)
         ) {
             Image(
                 painter = painterResource(id = iconRes),
@@ -42,13 +43,30 @@ fun HomeScreen(navController: NavHostController) {
                     .size(imageSize)
                     .clip(RoundedCornerShape(12.dp))
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodySmall,
                 color = Color.Black
             )
         }
+    }
+
+    // New composable for Hot Sellers - image only
+    @Composable
+    fun HotSellerItem(
+        iconRes: Int,
+        imageSize: Dp = 200.dp ,
+        modifier: Modifier = Modifier
+    ) {
+        Image(
+            painter = painterResource(id = iconRes),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .size(imageSize)
+                .clip(RoundedCornerShape(12.dp))
+        )
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -105,15 +123,13 @@ fun HomeScreen(navController: NavHostController) {
                         .padding(start = 8.dp, bottom = 12.dp)
                 )
 
-                // List of categories with icon and label
                 val categories = listOf(
-                    R.drawable. catogary2 to R.string.catogary1,
+                    R.drawable.catogary2 to R.string.catogary1,
                     R.drawable.catogary1 to R.string.catogary2,
                     R.drawable.catogary3 to R.string.catogary3,
                     R.drawable.catogary4 to R.string.catogary4,
                     R.drawable.catogary5 to R.string.catogary5,
-                    R.drawable.cosmetics6 to R.string.catogary6,
-
+                    R.drawable.cosmetics6 to R.string.catogary6
                 )
 
                 LazyRow(
@@ -121,11 +137,53 @@ fun HomeScreen(navController: NavHostController) {
                     contentPadding = PaddingValues(horizontal = 8.dp)
                 ) {
                     items(categories) { category ->
-                        CategoryIconItem(iconRes = category.first, label = category.second)
+                        CategoryIconItem(
+                            iconRes = category.first,
+                            label = stringResource(id = category.second)
+                        )
                     }
+                }
+
+                Column(
+                    horizontalAlignment = Alignment.Start,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp)
+
+                ) {
+                    Text(
+                        text = stringResource(id = R.string.HottsellerTitle),
+                        style = ShopByCategoryTextStyle,
+                        modifier = Modifier
+                            .padding(start = 8.dp, bottom = 16.dp)
+                            .padding(vertical = 10.dp)
+                    )
+
+                    val hotSellers = listOf(
+                        R.drawable.hotseller1,
+                        R.drawable.hotseller1,
+                        R.drawable.hotseller1,
+                        R.drawable.hotseller1,
+                        R.drawable.hotseller1,
+                        R.drawable.hotseller1
+                    )
+
+                    LazyRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(0.dp),
+                        contentPadding = PaddingValues(horizontal = 0.dp)
+                    ) {
+                        items(hotSellers) { hotSeller ->
+                            HotSellerItem(
+                                iconRes = hotSeller,
+                                imageSize = 220.dp,
+                            )
+                        }
+                    }
+
+
                 }
             }
         }
     }
 }
-
