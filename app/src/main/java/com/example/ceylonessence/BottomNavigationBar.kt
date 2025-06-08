@@ -35,6 +35,7 @@ fun BottomNavigationBar(navController: NavHostController) {
                         }
                     }
                 }
+
             )
         }
     }
