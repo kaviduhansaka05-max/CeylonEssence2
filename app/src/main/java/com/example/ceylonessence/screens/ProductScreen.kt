@@ -17,7 +17,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.ceylonessence.AppScreen
@@ -25,47 +24,101 @@ import com.example.ceylonessence.R
 import com.example.ceylonessence.ui.theme.ShopByCategoryTextStyle
 import androidx.compose.foundation.lazy.grid.items
 import com.example.ceylonessence.Data.DataSource
+import com.example.ceylonessence.Data.ProductItemData
+import androidx.compose.ui.res.colorResource
 
 @Composable
 fun ProductItem(
-    iconRes: Int,
+    product: ProductItemData,
+    navController: NavHostController,
     modifier: Modifier = Modifier,
-    onClick: () -> Unit // New parameter
+    onClick: () -> Unit,
+    onAddToCartClick: () -> Unit
 ) {
-    Surface(
+    Card(
         shape = RoundedCornerShape(12.dp),
-        shadowElevation = 4.dp,
-        color = MaterialTheme.colorScheme.surface,
+        elevation = CardDefaults.cardElevation(6.dp),
         modifier = modifier
-            .width(180.dp)
-            .height(280.dp)
-            .clickable { onClick() } // Now uses the onClick parameter
+            .width(100.dp)
+            .height(320.dp)
+            .clickable { onClick() }
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            // Image fills the top portion of the card
             Image(
-                painter = painterResource(id = iconRes),
-                contentDescription = null,
+                painter = painterResource(id = product.imageResId),
+                contentDescription = product.name,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .fillMaxSize()
-                    .clip(RoundedCornerShape(12.dp))
+                    .height(200.dp)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
             )
+
+            Column(
+                modifier = Modifier
+                    .padding(horizontal = 8.dp, vertical = 6.dp)
+                    .fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = product.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text(
+                    text = product.price,
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        color = MaterialTheme.colorScheme.primary
+                    ),
+                    maxLines = 1
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Button(
+                    onClick = {
+                        navController.navigate(AppScreen.login.name)
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = colorResource(id = R.color.button)
+                    ),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(32.dp)
+                ) {
+                    Text(
+                        text = "Add",
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            color = colorResource(id = R.color.black)
+                        )
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
 fun ProductScreen(navController: NavHostController) {
+    val products = DataSource.productItems
+
     Column(
         horizontalAlignment = Alignment.Start,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 6.dp)
+            .padding(top = 8.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -87,28 +140,23 @@ fun ProductScreen(navController: NavHostController) {
                 )
             }
         }
-
-        val products = DataSource.productItems
-
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             items(products) { product ->
-                Box(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    ProductItem(
-                        iconRes = product.imageResId,
-                        onClick = {
-                            navController.navigate(AppScreen.productdescription.name)
-                        }
-                    )
-                }
+                ProductItem(
+                    product = product,
+                    onClick = {
+                        navController.navigate(AppScreen.productdescription.name)
+                    },
+                    onAddToCartClick = {
+                        println("Added ${product.name} to cart!")
+                    }
+                )
             }
         }
     }

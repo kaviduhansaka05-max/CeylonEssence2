@@ -14,8 +14,10 @@ data class CarouselItem(
     val description: String? = null
 )
 
-data class ProductItemData( // ⬅️ New data class for products
-    val imageResId: Int
+data class ProductItemData(
+    val imageResId: Int,
+    val name: String,
+    val price: String
 )
 
 object DataSource {
@@ -43,14 +45,11 @@ object DataSource {
         CarouselItem(imageResId = R.drawable.carosalimage3)
     )
 
-    val productItems = listOf( // ⬅️ Products data list
-        ProductItemData(imageResId = R.drawable.hotseller1),
-        ProductItemData(imageResId = R.drawable.hotseller1),
-        ProductItemData(imageResId = R.drawable.hotseller1),
-        ProductItemData(imageResId = R.drawable.hotseller1),
-        ProductItemData(imageResId = R.drawable.hotseller1),
-        ProductItemData(imageResId = R.drawable.hotseller1),
-        ProductItemData(imageResId = R.drawable.hotseller1),
-        ProductItemData(imageResId = R.drawable.hotseller1)
+    val productItems = listOf(
+        ProductItemData(R.drawable.catogary2, "Ceylon Tea", "$12.99"),
+        ProductItemData(R.drawable.catogary1, "Green Tea", "$9.49"),
+        ProductItemData(R.drawable.catogary3, "Herbal Mix", "$15.00"),
+        ProductItemData(R.drawable.catogary4, "Black Tea", "$10.50"),
+        // Add more products here...
     )
 }
