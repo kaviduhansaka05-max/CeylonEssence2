@@ -17,6 +17,7 @@ import com.example.ceylonessence.screens.LoginScreen
 import com.example.ceylonessence.screens.MyaccountView
 import com.example.ceylonessence.screens.ProductDescriptionPage
 import com.example.ceylonessence.screens.ProductScreen
+import com.example.ceylonessence.screens.Register
 
 enum class AppScreen {
     Splash,
@@ -25,7 +26,8 @@ enum class AppScreen {
     product,
     cart,
     account,
-    productdescription
+    productdescription,
+    register
 }
 
 @Composable
@@ -33,7 +35,7 @@ fun CeylonEssenceApp(navController: NavHostController = rememberNavController())
     Scaffold(
         bottomBar = {
             val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
-            if (currentRoute != AppScreen.Splash.name && currentRoute != AppScreen.login.name && currentRoute != AppScreen.productdescription.name) {
+            if (currentRoute != AppScreen.Splash.name && currentRoute != AppScreen.login.name && currentRoute != AppScreen.productdescription.name && currentRoute != AppScreen.register.name) {
                 BottomNavigationBar(navController)
             }
         }
@@ -45,6 +47,9 @@ fun CeylonEssenceApp(navController: NavHostController = rememberNavController())
         ) {
             composable(AppScreen.Splash.name) {
                 SplashScreen(navController)
+            }
+            composable(AppScreen.register.name) {
+                Register(navController)
             }
             composable(AppScreen.productdescription.name) {
                 ProductDescriptionPage(navController)

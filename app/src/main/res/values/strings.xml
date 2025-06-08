@@ -80,7 +80,31 @@
         </string>
         <string name="add_to_cart">Add to Cart</string>
 
+<!--my account -->
 
+
+        <string name="profile_photo">Profile Photo</string>
+        <string name="profile_name">Emma Phillips</string>
+        <string name="profile_title">Fashion Model</string>
+        <string name="profile_phone">(581)-307-6902</string>
+        <string name="profile_email">emma.phillips@gmail.com</string>
+        <string name="person">Person</string>
+        <string name="contacts">Contacts</string>
+        <string name="your_favorites">Your Favorites</string>
+        <string name="payment">Payment</string>
+        <string name="tell_your_friend">Tell Your Friend</string>
+        <string name="promotions">Promotions</string>
+
+<!--register page -->
+    <string name="register_title">Create Account</string>
+    <string name="name_label">Name</string>
+    <string name="email_label">Email</string>
+    <string name="password_label">Password</string>
+    <string name="confirm_password_label">Confirm Password</string>
+    <string name="register_button">Register</string>
+    <string name="already_have_account">Already have an account? Sign In</string>
+    <string name="dont_have_account">Dont have an account?</string>
+    <string name="register_now">Register now</string>
 
 </resources>
 

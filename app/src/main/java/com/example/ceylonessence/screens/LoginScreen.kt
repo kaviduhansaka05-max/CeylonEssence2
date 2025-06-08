@@ -1,6 +1,7 @@
 package com.example.ceylonessence.screens
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -21,7 +22,6 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.example.ceylonessence.AppScreen
 import com.example.ceylonessence.R
-
 @Composable
 fun LoginScreen(navController: NavHostController) {
     Box(
@@ -113,6 +113,28 @@ fun LoginScreen(navController: NavHostController) {
                         fontWeight = FontWeight.Bold,
                         color = colorResource(id = R.color.white)
                     )
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Register prompt with clickable text
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = stringResource(R.string.dont_have_account),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = stringResource(R.string.register_now),
+                    color = colorResource(id = R.color.button),
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.clickable {
+                        navController.navigate(AppScreen.register.name)
+                    }
                 )
             }
         }
