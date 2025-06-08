@@ -46,7 +46,7 @@ fun ProductItem(
         Column(
             modifier = Modifier.fillMaxSize()
         ) {
-            // Image fills the top portion of the card
+
             Image(
                 painter = painterResource(id = product.imageResId),
                 contentDescription = product.name,
@@ -83,7 +83,7 @@ fun ProductItem(
 
                 Button(
                     onClick = {
-                        navController.navigate(AppScreen.login.name)
+                        navController.navigate(AppScreen.cart.name)
                     },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = colorResource(id = R.color.button)
@@ -150,6 +150,7 @@ fun ProductScreen(navController: NavHostController) {
             items(products) { product ->
                 ProductItem(
                     product = product,
+                    navController = navController,
                     onClick = {
                         navController.navigate(AppScreen.productdescription.name)
                     },

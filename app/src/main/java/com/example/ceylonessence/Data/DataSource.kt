@@ -50,6 +50,6 @@ object DataSource {
         ProductItemData(R.drawable.catogary1, "Green Tea", "$9.49"),
         ProductItemData(R.drawable.catogary3, "Herbal Mix", "$15.00"),
         ProductItemData(R.drawable.catogary4, "Black Tea", "$10.50"),
-        // Add more products here...
+
     )
 }
