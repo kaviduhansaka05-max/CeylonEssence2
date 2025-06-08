@@ -59,6 +59,8 @@
         <string name="checkout_button">Checkout</string>
         <string name="back_to_shop">&lt;Back to shop</string>
         <string name="Number1">1</string>
+    <string name="price">Price</string>
+    <string name="filter">Filer and sort</string>
 
 </resources>
 

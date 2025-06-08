@@ -57,7 +57,6 @@ fun HomeScreen(navController: NavHostController) {
         }
     }
 
-
     @Composable
     fun HotSellerItem(
         iconRes: Int,
@@ -68,6 +67,8 @@ fun HomeScreen(navController: NavHostController) {
         Surface(
             shape = RoundedCornerShape(cornerRadius),
             color = Color.White,
+            tonalElevation = 4.dp,
+            shadowElevation = 4.dp,
             modifier = modifier
                 .height(250.dp)
                 .width(160.dp)
@@ -80,7 +81,6 @@ fun HomeScreen(navController: NavHostController) {
             )
         }
     }
-
 
     Box(
         modifier = Modifier

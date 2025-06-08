@@ -21,5 +21,6 @@
     <color name="text_secondary">#757575</color>
     <color name="overlay">#99000000</color>
     <color name="text_on_overlay">#FFFFFF</color>
+    <color name="red">#FF0000</color>
 </resources>
 

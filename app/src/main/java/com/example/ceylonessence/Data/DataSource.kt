@@ -14,6 +14,10 @@ data class CarouselItem(
     val description: String? = null
 )
 
+data class ProductItemData( // ⬅️ New data class for products
+    val imageResId: Int
+)
+
 object DataSource {
     val splashItems = listOf(
         SplashItem(
@@ -34,8 +38,19 @@ object DataSource {
     )
 
     val carouselItems = listOf(
-        CarouselItem(imageResId = R.drawable.homebanner, ),
-        CarouselItem(imageResId = R.drawable.carosalimage2, ),
-        CarouselItem(imageResId = R.drawable.carosalimage3, )
+        CarouselItem(imageResId = R.drawable.homebanner),
+        CarouselItem(imageResId = R.drawable.carosalimage2),
+        CarouselItem(imageResId = R.drawable.carosalimage3)
+    )
+
+    val productItems = listOf( // ⬅️ Products data list
+        ProductItemData(imageResId = R.drawable.hotseller1),
+        ProductItemData(imageResId = R.drawable.hotseller1),
+        ProductItemData(imageResId = R.drawable.hotseller1),
+        ProductItemData(imageResId = R.drawable.hotseller1),
+        ProductItemData(imageResId = R.drawable.hotseller1),
+        ProductItemData(imageResId = R.drawable.hotseller1),
+        ProductItemData(imageResId = R.drawable.hotseller1),
+        ProductItemData(imageResId = R.drawable.hotseller1)
     )
 }

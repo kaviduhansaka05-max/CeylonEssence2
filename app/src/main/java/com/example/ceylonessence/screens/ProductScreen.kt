@@ -22,22 +22,38 @@ import androidx.navigation.NavHostController
 import com.example.ceylonessence.AppScreen
 import com.example.ceylonessence.R
 import com.example.ceylonessence.ui.theme.ShopByCategoryTextStyle
-import androidx.compose.foundation.lazy.grid.items // For LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import com.example.ceylonessence.Data.DataSource
+
 
 @Composable
 fun ProductItem(
     iconRes: Int,
-    imageSize: Dp = 220.dp
+    modifier: Modifier = Modifier
 ) {
-    Image(
-        painter = painterResource(id = iconRes),
-        contentDescription = null,
-        contentScale = ContentScale.Crop,
-        modifier = Modifier
-            .size(imageSize)
-            .clip(RoundedCornerShape(12.dp))
-    )
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        shadowElevation = 4.dp,
+        color = MaterialTheme.colorScheme.surface,
+        modifier = modifier
+            .width(180.dp)
+            .height(280.dp)
+    ) {
+        // Wrap Image and Icon in a Box
+        Box(modifier = Modifier.fillMaxSize()) {
+            Image(
+                painter = painterResource(id = iconRes),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(12.dp))
+            )
+
+        }
+    }
 }
+
 @Composable
 fun ProductScreen(navController: NavHostController) {
     Column(
@@ -46,35 +62,50 @@ fun ProductScreen(navController: NavHostController) {
             .fillMaxWidth()
             .padding(top = 6.dp)
     ) {
-        Text(
-            text = stringResource(id = R.string.bottom_product), // You can rename this to "Products" if needed
-            style = ShopByCategoryTextStyle,
+        Row(
             modifier = Modifier
-                .padding(start = 8.dp, bottom = 16.dp)
-                .padding(vertical = 10.dp)
-        )
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = stringResource(id = R.string.bottom_product),
+                style = ShopByCategoryTextStyle
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(id = R.string.filter),
+                    style = ShopByCategoryTextStyle,
+                    modifier = Modifier.padding(end = 8.dp)
+                )
+                Icon(
+                    painter = painterResource(id = R.drawable.filter),
+                    contentDescription = "Filter",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+        }
 
-        val products = listOf(
-            R.drawable.hotseller1,
-            R.drawable.hotseller1,
-            R.drawable.hotseller1,
-            R.drawable.hotseller1,
-            R.drawable.hotseller1,
-            R.drawable.hotseller1
-        )
+        val products = DataSource.productItems
 
         LazyVerticalGrid(
-            columns = GridCells.Fixed(2), // 2 columns
+            columns = GridCells.Fixed(2),
             modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(8.dp),
+            contentPadding = PaddingValues(12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             items(products) { product ->
-                ProductItem(
-                    iconRes = product,
-                    imageSize = 300.dp, // Slightly smaller to fit grid nicely
-                )
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    ProductItem(
+                        iconRes = product.imageResId
+                    )
+                }
             }
         }
     }
