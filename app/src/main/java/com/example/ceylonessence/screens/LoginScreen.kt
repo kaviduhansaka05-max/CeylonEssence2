@@ -1,8 +1,10 @@
 package com.example.ceylonessence.screens
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -13,7 +15,6 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -22,59 +23,69 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.example.ceylonessence.AppScreen
 import com.example.ceylonessence.R
+import androidx.compose.material3.TextFieldDefaults
+
+
 @Composable
 fun LoginScreen(navController: NavHostController) {
+
+    var fullName by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+
     Box(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colorResource(id = R.color.white))
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top
         ) {
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Image(
-                painter = painterResource(id = R.drawable.logo),
-                contentDescription = stringResource(R.string.catogary1),
+            // Image Banner with rounded corners and elevation (shadow)
+            Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(120.dp),
-                contentScale = ContentScale.Fit
-            )
+                    .height(220.dp)
+                    .padding(top = 16.dp),
+                shape = RoundedCornerShape(20.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.loginimage),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
 
-            Spacer(modifier = Modifier.height(50.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
             Text(
                 text = stringResource(R.string.login_header),
                 color = colorResource(id = R.color.black),
-                style = TextStyle(
-                    fontFamily = FontFamily.Default,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 44.sp,
-                    lineHeight = 54.sp,
-                    letterSpacing = 0.2.sp
+                style = MaterialTheme.typography.headlineMedium.copy(
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 1.sp
                 )
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             Text(
                 text = stringResource(R.string.login_to_acc),
                 color = colorResource(id = R.color.black),
-                style = TextStyle(
-                    fontFamily = FontFamily.Default,
-                    fontSize = 18.sp,
-                    lineHeight = 22.sp,
-                    letterSpacing = 0.2.sp
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontWeight = FontWeight.Medium,
+                    letterSpacing = 0.5.sp
                 )
             )
 
-            Spacer(modifier = Modifier.height(40.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 
-            var fullName by remember { mutableStateOf("") }
+            // Your original TextFields, no changes here
             TextField(
                 value = fullName,
                 onValueChange = { fullName = it },
@@ -84,7 +95,6 @@ fun LoginScreen(navController: NavHostController) {
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            var password by remember { mutableStateOf("") }
             TextField(
                 value = password,
                 onValueChange = { password = it },
@@ -100,34 +110,34 @@ fun LoginScreen(navController: NavHostController) {
                 onClick = { navController.navigate(AppScreen.Home.name) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp),
+                    .height(55.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = colorResource(id = R.color.button)
                 ),
-                shape = MaterialTheme.shapes.medium
+                shape = RoundedCornerShape(12.dp),
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp)
             ) {
                 Text(
                     text = stringResource(R.string.Login_button),
-                    style = TextStyle(
-                        fontSize = 18.sp,
+                    style = MaterialTheme.typography.labelLarge.copy(
                         fontWeight = FontWeight.Bold,
+                        fontSize = 20.sp,
                         color = colorResource(id = R.color.white)
                     )
                 )
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
-            // Register prompt with clickable text
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center
             ) {
                 Text(
                     text = stringResource(R.string.dont_have_account),
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyMedium.copy(color = colorResource(id = R.color.textSecondary))
                 )
-                Spacer(modifier = Modifier.width(4.dp))
+                Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = stringResource(R.string.register_now),
                     color = colorResource(id = R.color.button),

@@ -61,8 +61,7 @@ fun HomeScreen(navController: NavHostController) {
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = Color.Black
+                style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onBackground)
             )
         }
     }
@@ -100,8 +99,11 @@ fun HomeScreen(navController: NavHostController) {
                     .weight(1f)
                     .fillMaxHeight()
                     .padding(16.dp)
+                    .padding(top = 65.dp)
             ) {
-                CarouselView()
+                CarouselView(
+
+                )
             }
 
             Box(

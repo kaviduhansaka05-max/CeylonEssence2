@@ -1,11 +1,14 @@
 package com.example.ceylonessence.screens
 
+import android.content.res.Configuration
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -14,6 +17,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -22,43 +26,89 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.example.ceylonessence.R
 import androidx.compose.ui.res.colorResource
+
 @Composable
 fun CartView(navController: NavHostController) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(colorResource(id = R.color.background))
-            .padding(16.dp)
-    ) {
-        Spacer(modifier = Modifier.height(24.dp))
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
-        Text(
-            text = stringResource(id = R.string.shopping_cart_title),
-            fontWeight = FontWeight.Bold,
-            fontSize = 24.sp,
-            color = colorResource(id = R.color.text_primary)
-        )
+    if (isLandscape) {
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .padding(16.dp)
+        ) {
 
-        repeat(3) {
-            CartItem()
-            Spacer(modifier = Modifier.height(12.dp))
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .verticalScroll(rememberScrollState())
+            ) {
+                Text(
+                    text = stringResource(id = R.string.shopping_cart_title),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 24.sp,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+
+                repeat(3) {
+                    CartItem()
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+            }
+
+            Spacer(modifier = Modifier.width(24.dp))
+
+
+            Box(
+                modifier = Modifier
+                    .width(300.dp)
+                    .fillMaxHeight()
+            ) {
+                CartSummary(navController)
+            }
         }
+    } else {
+        // Portrait: original vertical layout
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .padding(16.dp)
+        ) {
+            Spacer(modifier = Modifier.height(24.dp))
 
-        Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = stringResource(id = R.string.shopping_cart_title),
+                fontWeight = FontWeight.Bold,
+                fontSize = 24.sp,
+                color = MaterialTheme.colorScheme.onBackground
+            )
 
-        CartSummary(navController)
+            Spacer(modifier = Modifier.height(16.dp))
+
+            repeat(3) {
+                CartItem()
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            CartSummary(navController)
+        }
     }
 }
-
 @Composable
 fun CartItem() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .shadow(4.dp, RoundedCornerShape(12.dp))
-            .background(colorResource(id = R.color.item_background), shape = RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(12.dp))
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -78,12 +128,12 @@ fun CartItem() {
                 text = stringResource(id = R.string.product_name),
                 fontWeight = FontWeight.Bold,
                 fontSize = 16.sp,
-                color = colorResource(id = R.color.text_primary)
+                color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = stringResource(id = R.string.product_description),
                 fontSize = 12.sp,
-                color = colorResource(id = R.color.text_secondary)
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
@@ -93,12 +143,12 @@ fun CartItem() {
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .background(
-                    colorResource(id = R.color.quantity_background),
+                    colorResource(id = R.color.primaryPink),
                     RoundedCornerShape(8.dp)
                 )
                 .padding(horizontal = 12.dp, vertical = 4.dp)
         ) {
-            Text("2", color = colorResource(id = R.color.text_primary))
+            Text("2", color = MaterialTheme.colorScheme.onPrimaryContainer)
         }
 
         Spacer(modifier = Modifier.width(8.dp))
@@ -106,7 +156,7 @@ fun CartItem() {
         Text(
             text = "$44",
             fontWeight = FontWeight.Bold,
-            color = colorResource(id = R.color.text_primary)
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }
@@ -177,21 +227,20 @@ fun CartSummary(navController: NavHostController) {
         }
     }
 }
-
 @Composable
-fun SummaryRow(label: String, value: String, bold: Boolean = false) {
+fun SummaryRow(label: String, value: String, bold: Boolean = false, color: Color = Color.White) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
             text = label,
-            color = colorResource(id = R.color.text_on_overlay),
+            color = color,
             fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal
         )
         Text(
             text = value,
-            color = colorResource(id = R.color.text_on_overlay),
+            color = color,
             fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal
         )
     }

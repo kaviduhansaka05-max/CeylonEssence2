@@ -2,6 +2,7 @@ package com.example.ceylonessence
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -19,16 +20,22 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 
 @Composable
 fun BottomNavigationBar(navController: NavHostController) {
+    val isDarkMode = isSystemInDarkTheme()
+
+    val backgroundColor = if (isDarkMode) Color.Black else Color.White
+    val selectedIconAndTextColor = if (isDarkMode) Color.White else MaterialTheme.colorScheme.primary
+    val unselectedIconAndTextColor = if (isDarkMode) Color.LightGray else Color.Gray
+
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
     NavigationBar(
-        containerColor = Color.White,
+        containerColor = backgroundColor,
         tonalElevation = 8.dp,
         modifier = Modifier
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(24.dp))
-            .background(Color.White)
+            .background(backgroundColor)
     ) {
         bottomNavItems.forEach { item ->
             val isSelected = currentRoute == item.screen.name
@@ -41,15 +48,18 @@ fun BottomNavigationBar(navController: NavHostController) {
                         Image(
                             painter = painterResource(id = item.iconRes),
                             contentDescription = stringResource(id = item.label),
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier.size(24.dp),
+                            // Tint the icon based on selected/unselected and dark mode
+                            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(
+                                if (isSelected) selectedIconAndTextColor else unselectedIconAndTextColor
+                            )
                         )
                         if (isSelected) {
-
                             Spacer(modifier = Modifier.height(4.dp))
                             Box(
                                 modifier = Modifier
                                     .size(6.dp)
-                                    .background(MaterialTheme.colorScheme.primary, shape = RoundedCornerShape(50))
+                                    .background(selectedIconAndTextColor, shape = RoundedCornerShape(50))
                             )
                         }
                     }
@@ -58,7 +68,7 @@ fun BottomNavigationBar(navController: NavHostController) {
                     Text(
                         text = stringResource(id = item.label),
                         style = MaterialTheme.typography.labelSmall.copy(
-                            color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Gray
+                            color = if (isSelected) selectedIconAndTextColor else unselectedIconAndTextColor
                         )
                     )
                 },
@@ -72,8 +82,8 @@ fun BottomNavigationBar(navController: NavHostController) {
                     }
                 },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = MaterialTheme.colorScheme.primary,
-                    unselectedIconColor = Color.Gray,
+                    selectedIconColor = selectedIconAndTextColor,
+                    unselectedIconColor = unselectedIconAndTextColor,
                     indicatorColor = Color.Transparent
                 )
             )
