@@ -4,6 +4,18 @@
     <string name="Login_button">login</string>
     <string name="bottom_home">Home</string>
     <string name="bottom_login">Login</string>
+
+    <string name="ceylon_tea">Ceylon Tea</string>
+    <string name="green_tea">Green Tea</string>
+    <string name="herbal_mix">Herbal Mix</string>
+    <string name="black_tea">Black Tea</string>
+
+    <!-- Product prices -->
+    <string name="price_1299">$12.99</string>
+    <string name="price_949">$9.49</string>
+    <string name="price_1500">$15.00</string>
+    <string name="price_1050">$10.50</string>
+
     <!-- Splash Screen Texts -->
     <string name="splash_title_1">Savor the Essence of Ceylon</string>
     <string name="splash_desc_1">Experience the natural flavors of Sri Lanka,reimagined for your senses</string>
@@ -37,6 +49,7 @@
     <!--Prodcut page-->
     <string name="bottom_product">Products</string>
 
+    <string name="started">Get Started</string>
     <!--Cart page-->
     <string name="CartName">Cart</string>
 
