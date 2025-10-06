@@ -4,7 +4,6 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.*
@@ -25,14 +24,12 @@ fun CeylonEssenceApp(
 ) {
     val state = vm.state.collectAsStateWithLifecycle().value
 
-    val startDestination = when {
-        !state.ready -> AppScreen.Splash.name
-        state.user != null -> AppScreen.Home.name
-        else -> AppScreen.login.name
-    }
+    // 🟣 Always start at Splash
+    val startDestination = AppScreen.Splash.name
 
-    MaterialTheme(colorScheme =
-        if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
+    MaterialTheme(
+        colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
+    ) {
         Scaffold(
             bottomBar = {
                 val route = navController.currentBackStackEntryAsState().value?.destination?.route
@@ -52,25 +49,13 @@ fun CeylonEssenceApp(
                 startDestination = startDestination,
                 modifier = Modifier.padding(innerPadding)
             ) {
+
                 // Splash Screen
                 composable(AppScreen.Splash.name) {
                     SplashScreen(navController)
-                    LaunchedEffect(state.ready, state.user) {
-                        if (state.ready) {
-                            if (state.user != null) {
-                                navController.navigate(AppScreen.Home.name) {
-                                    popUpTo(AppScreen.Splash.name) { inclusive = true }
-                                }
-                            } else {
-                                navController.navigate(AppScreen.login.name) {
-                                    popUpTo(AppScreen.Splash.name) { inclusive = true }
-                                }
-                            }
-                        }
-                    }
                 }
 
-                // Login
+                // Login Screen
                 composable(AppScreen.login.name) {
                     LoginScreen(
                         state = state,
@@ -84,7 +69,7 @@ fun CeylonEssenceApp(
                     )
                 }
 
-                // Register
+                //  Register Screen
                 composable(AppScreen.register.name) {
                     Register(
                         state = state,
@@ -98,27 +83,27 @@ fun CeylonEssenceApp(
                     )
                 }
 
-                // Home
+                //  Home Screen
                 composable(AppScreen.Home.name) {
                     HomeScreen(navController, state)
                 }
 
-                // Product list
+                // Product List
                 composable(AppScreen.product.name) {
                     ProductScreen(navController)
                 }
 
-                // Product details
+                //  Product Details
                 composable(AppScreen.productdescription.name) {
                     ProductDescriptionPage(navController)
                 }
 
-                // Cart
+                //  Cart
                 composable(AppScreen.cart.name) {
                     CartView(navController)
                 }
 
-                // Account
+                // 👤 Account Page
                 composable(AppScreen.account.name) {
                     MyaccountView(
                         navController = navController,
@@ -131,16 +116,15 @@ fun CeylonEssenceApp(
                     )
                 }
 
-                // Wishlist
+                //  Wishlist
                 composable(AppScreen.wishlist.name) {
                     WishlistScreen(navController)
                 }
 
-                // Payment Methods
+                //  Payment Methods
                 composable(AppScreen.PaymentMethods.name) {
                     PaymentMethodsScreen(navController)
                 }
-
 
                 //  Checkout Page (with biometric support)
                 composable("checkout_page/{total}") { backStackEntry ->
@@ -148,10 +132,11 @@ fun CeylonEssenceApp(
                     CheckoutPage(
                         navController = navController,
                         total = total,
-                        mainActivity = mainActivity // pass the activity here
+                        mainActivity = mainActivity
                     )
                 }
-                // Order Details
+
+                //  Order Details
                 composable(AppScreen.order_details.name) {
                     OrderDetailsScreen(navController)
                 }
