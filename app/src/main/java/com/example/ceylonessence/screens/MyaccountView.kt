@@ -155,8 +155,10 @@ fun MyaccountView(
             AccountOption(Icons.Default.ShoppingBag, "Order Details", "Track and manage your orders") {
                 navController.navigate(AppScreen.order_details.name)
             }
-
-            AccountOption(Icons.Default.Settings, "App Settings", "Manage preferences & notifications") {}
+            // ❤️ Favourites instead of App Settings
+            AccountOption(Icons.Default.Favorite, "Favourites", "View your favourite products") {
+                navController.navigate(AppScreen.wishlist.name)
+            }
         }
 
         Spacer(Modifier.weight(1f))

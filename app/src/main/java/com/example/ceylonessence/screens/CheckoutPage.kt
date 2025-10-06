@@ -3,12 +3,9 @@ package com.example.ceylonessence.screens
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Geocoder
 import android.location.Location
-import android.net.Uri
-import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -64,8 +61,9 @@ fun CheckoutPage(
     var cvc by remember { mutableStateOf("") }
     var expiryDate by remember { mutableStateOf("") }
     var location by remember { mutableStateOf("") }
+    var showOrderDialog by remember { mutableStateOf(false) }
 
-    // Text field colors
+    // 🎨 TextField Colors
     val fieldColors = TextFieldDefaults.colors(
         focusedContainerColor = Color(0xFF1C1631),
         unfocusedContainerColor = Color(0xFF1C1631),
@@ -78,9 +76,8 @@ fun CheckoutPage(
         unfocusedLabelColor = Color.Gray
     )
 
-    // Launcher for location permission
+    // 📍 Location Permission
     var showPermissionDeniedMessage by remember { mutableStateOf(false) }
-
     val locationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { isGranted ->
@@ -98,6 +95,7 @@ fun CheckoutPage(
         showPermissionDeniedMessage = false
     }
 
+    // 🧾 Checkout UI
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -106,7 +104,7 @@ fun CheckoutPage(
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Header
+        // 🔙 Header
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -120,7 +118,7 @@ fun CheckoutPage(
 
         Spacer(Modifier.height(28.dp))
 
-        // Order Summary
+        // 🧾 Order Summary
         ElevatedCard(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
@@ -140,7 +138,7 @@ fun CheckoutPage(
         Text("Payment Details", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
         Spacer(Modifier.height(12.dp))
 
-        // Card Fields
+        // 💳 Card Info
         OutlinedTextField(value = cardName, onValueChange = { cardName = it },
             label = { Text("Cardholder Name") }, modifier = Modifier.fillMaxWidth(),
             singleLine = true, colors = fieldColors)
@@ -168,12 +166,10 @@ fun CheckoutPage(
 
         Spacer(Modifier.height(14.dp))
 
-        // 📍 Fetch Location Button
+        // 📍 Fetch Location
         Button(
             onClick = {
-                val permissionCheck = ContextCompat.checkSelfPermission(
-                    context, Manifest.permission.ACCESS_FINE_LOCATION
-                )
+                val permissionCheck = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION)
                 if (permissionCheck == PackageManager.PERMISSION_GRANTED) {
                     fetchUserAddress(context, mainActivity) { fetchedAddress -> location = fetchedAddress }
                 } else {
@@ -198,7 +194,7 @@ fun CheckoutPage(
 
         Spacer(Modifier.height(24.dp))
 
-        // Use Saved Payment Info
+        // 💾 Saved Payment
         Button(
             onClick = {
                 scope.launch {
@@ -219,7 +215,7 @@ fun CheckoutPage(
 
         Spacer(Modifier.height(28.dp))
 
-        // Confirm Payment
+        // 🔴 Confirm Payment
         Button(
             onClick = {
                 showFingerprintPrompt(mainActivity, context) {
@@ -234,8 +230,7 @@ fun CheckoutPage(
                         )
                         orderStore.saveOrder(order)
                         CartStore.clear(context)
-                        Toast.makeText(context, "✅ Order placed successfully!", Toast.LENGTH_LONG).show()
-                        navController.navigate("Home") { popUpTo(0) }
+                        showOrderDialog = true // ✅ Show success dialog
                     }
                 }
             },
@@ -246,14 +241,42 @@ fun CheckoutPage(
             Text("Confirm Payment", color = Color.White, fontWeight = FontWeight.Bold)
         }
     }
+
+    // 🎉 Success Pop-up Dialog
+    if (showOrderDialog) {
+        AlertDialog(
+            onDismissRequest = {},
+            confirmButton = {
+                TextButton(onClick = {
+                    showOrderDialog = false
+                    navController.navigate("Home") { popUpTo(0) }
+                }) {
+                    Text("OK", color = Color.White)
+                }
+            },
+            title = {
+                Text(
+                    text = "Thank You for Your Order!",
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFFE53955)
+                )
+            },
+            text = {
+                Text(
+                    "Your order from *Ceylon Essence* has been successfully placed.\n\n" +
+                            "It will be delivered within 3–5 business days.\n\n" +
+                            "We appreciate your trust in us ❤️",
+                    color = Color.White.copy(alpha = 0.9f)
+                )
+            },
+            containerColor = Color(0xFF1C1631),
+            shape = RoundedCornerShape(16.dp)
+        )
+    }
 }
 
 /* 🔐 Fingerprint verification */
-fun showFingerprintPrompt(
-    activity: FragmentActivity,
-    context: Context,
-    onSuccess: () -> Unit
-) {
+fun showFingerprintPrompt(activity: FragmentActivity, context: Context, onSuccess: () -> Unit) {
     val biometricManager = BiometricManager.from(context)
     val canAuth = biometricManager.canAuthenticate(
         BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL
@@ -268,10 +291,8 @@ fun showFingerprintPrompt(
         activity, executor,
         object : BiometricPrompt.AuthenticationCallback() {
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                Toast.makeText(context, "Payment Authorized!", Toast.LENGTH_SHORT).show()
                 onSuccess()
             }
-
             override fun onAuthenticationError(code: Int, errString: CharSequence) {
                 Toast.makeText(context, "Error: $errString", Toast.LENGTH_SHORT).show()
             }
@@ -284,7 +305,7 @@ fun showFingerprintPrompt(
     prompt.authenticate(info)
 }
 
-/* 📍 Fetch user's current location and convert to address */
+/* 📍 Fetch user's current location */
 @SuppressLint("MissingPermission")
 fun fetchUserAddress(context: Context, activity: FragmentActivity, onAddressFound: (String) -> Unit) {
     val fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
@@ -296,12 +317,8 @@ fun fetchUserAddress(context: Context, activity: FragmentActivity, onAddressFoun
                 val address = addresses[0]
                 val fullAddress = "${address.getAddressLine(0)}\n${address.locality ?: ""}, ${address.countryName ?: ""}"
                 onAddressFound(fullAddress)
-            } else {
-                onAddressFound("Unable to get address")
-            }
-        } else {
-            onAddressFound("Location not available")
-        }
+            } else onAddressFound("Unable to get address")
+        } else onAddressFound("Location not available")
     }.addOnFailureListener {
         onAddressFound("Failed to fetch location: ${it.localizedMessage}")
     }

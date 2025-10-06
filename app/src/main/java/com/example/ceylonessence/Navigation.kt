@@ -155,8 +155,6 @@ fun CeylonEssenceApp(
                 composable(AppScreen.order_details.name) {
                     OrderDetailsScreen(navController)
                 }
-
-
             }
         }
     }
