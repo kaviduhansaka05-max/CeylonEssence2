@@ -1,4 +1,4 @@
-package com.example.ceylonessence.Data
+package com.example.ceylonessence.data
 
 import com.example.ceylonessence.R
 
@@ -10,16 +10,16 @@ data class SplashItem(
 )
 
 data class CarouselItem(
-    val imageResId: Int,
+    val videoUrl: String,
     val description: String? = null
 )
 
 data class ProductItemData(
-    val imageResId: Int,
+    val image: String,
     val name: String,
-    val price: String
+    val price: String,
+    val imageResId: Int = 0
 )
-
 object DataSource {
     val splashItems = listOf(
         SplashItem(
@@ -40,19 +40,9 @@ object DataSource {
     )
 
     val carouselItems = listOf(
-        CarouselItem(imageResId = R.drawable.homebanner),
-        CarouselItem(imageResId = R.drawable.carosalimage2),
-        CarouselItem(imageResId = R.drawable.carosalimage3)
-    )
-
-    val productItems = listOf(
-        ProductItemData(R.drawable.catogary2, "Ceylon Tea", "$12.99"),
-        ProductItemData(R.drawable.catogary1, "Green Tea", "$9.49"),
-        ProductItemData(R.drawable.catogary3, "Herbal Mix", "$15.00"),
-        ProductItemData(R.drawable.catogary4, "Black Tea", "$10.50"),
-        ProductItemData(R.drawable.catogary2, "Ceylon Tea", "$12.99"),
-        ProductItemData(R.drawable.catogary1, "Green Tea", "$9.49"),
-
+        CarouselItem(videoUrl = "android.resource://com.example.ceylonessence/raw/carosal1"),
+        CarouselItem(videoUrl = "android.resource://com.example.ceylonessence/raw/carosal2"),
+        CarouselItem(videoUrl = "android.resource://com.example.ceylonessence/raw/carosal3")
     )
 }
 

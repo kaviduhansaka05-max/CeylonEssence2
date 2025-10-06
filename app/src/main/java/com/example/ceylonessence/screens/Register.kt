@@ -1,116 +1,40 @@
 package com.example.ceylonessence.screens
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavHostController
-import com.example.ceylonessence.AppScreen
-import com.example.ceylonessence.R
+import com.example.ceylonessence.viewmodels.AuthState
 
 @Composable
-fun Register(navController: NavHostController) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 24.dp, vertical = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = stringResource(R.string.register_title),
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(bottom = 32.dp)
-        )
+fun Register(
+    state: AuthState,
+    onRegister: (String, String, String) -> Unit,
+    onBack: () -> Unit,
+    onSuccess: () -> Unit
+)
+{
+    LaunchedEffect(state.user) { if (state.user != null) onSuccess() }
 
-        // Name
-        OutlinedTextField(
-            value = "",
-            onValueChange = {},
-            label = { Text(stringResource(R.string.name_label)) },
-            singleLine = true,
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(modifier = Modifier.height(16.dp))
+    var name by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
 
-        // Email
-        OutlinedTextField(
-            value = "",
-            onValueChange = {},
-            label = { Text(stringResource(R.string.email_label)) },
-            singleLine = true,
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Password
-        OutlinedTextField(
-            value = "",
-            onValueChange = {},
-            label = { Text(stringResource(R.string.password_label)) },
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Confirm Password
-        OutlinedTextField(
-            value = "",
-            onValueChange = {},
-            label = { Text(stringResource(R.string.confirm_password_label)) },
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(modifier = Modifier.height(32.dp))
-
-        // Register Button
-        Button(
-            onClick = {
-                navController.navigate(AppScreen.Home.name)
-            },
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = colorResource(R.color.button),
-                contentColor = colorResource(R.color.white)
-            )
-        ) {
-            Text(
-                text = stringResource(R.string.register_button),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
-            )
+    Column(Modifier.padding(24.dp)) {
+        Text("Register", style = MaterialTheme.typography.headlineMedium)
+        Spacer(Modifier.height(16.dp))
+        OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true)
+        OutlinedTextField(email, { email = it }, label = { Text("Email") }, singleLine = true)
+        OutlinedTextField(password, { password = it }, label = { Text("Password") },
+            singleLine = true, visualTransformation = PasswordVisualTransformation())
+        Spacer(Modifier.height(12.dp))
+        Button(onClick = { onRegister(name.trim(), email.trim(), password) }, enabled = !state.isLoading) {
+            if (state.isLoading) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+            else Text("Create account")
         }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Already have account
-        TextButton(
-            onClick = { navController.navigate(AppScreen.login.name) }
-        ) {
-            Text(
-                text = stringResource(R.string.already_have_account),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
-        }
+        TextButton(onClick = onBack) { Text("Back to login") }
+        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     }
 }

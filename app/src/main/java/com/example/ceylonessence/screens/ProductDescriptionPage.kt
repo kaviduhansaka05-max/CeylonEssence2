@@ -1,340 +1,237 @@
 package com.example.ceylonessence.screens
 
-import android.content.res.Configuration
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import android.widget.Toast
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
-import com.example.ceylonessence.R
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import com.example.ceylonessence.AppScreen
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalConfiguration
+import com.example.ceylonessence.data.Product
+import com.example.ceylonessence.data.WishlistStore
+import com.example.ceylonessence.data.CartStore
+import com.example.ceylonessence.data.ExternalDescriptions
+import com.example.ceylonessence.data.ExternalInfo
+import com.example.ceylonessence.data.remote.ProductRepository
+import com.example.ceylonessence.di.LocalApi
 
 @Composable
 fun ProductDescriptionPage(navController: NavHostController) {
-    val pink = colorResource(id = R.color.primaryPink)
-    var isExpanded by remember { mutableStateOf(false) }
-    val configuration = LocalConfiguration.current
-    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val api = LocalApi.current ?: run { Text("API not available"); return }
+    val ctx = LocalContext.current
+    val repo = remember { ProductRepository(api, ctx) }
 
-    val fullDescription = stringResource(R.string.description)
-    val collapsedDescription = if (fullDescription.length > 100) fullDescription.take(100) + "..." else fullDescription
+    val id = navController.previousBackStackEntry
+        ?.savedStateHandle
+        ?.get<String>("productId")
 
-    if (isLandscape) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(pink)
-                .padding(16.dp)
-        ) {
-            // Left side: product image
-            Card(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .padding(end = 8.dp),
-                shape = RoundedCornerShape(20.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
-            ) {
-                Box(modifier = Modifier.background(pink)) {
-                    Column {
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            IconButton(onClick = { navController.navigate(AppScreen.product.name) }) {
-                                Icon(Icons.Default.ArrowBack, contentDescription = "Back")
-                            }
-                            Icon(Icons.Default.FavoriteBorder, contentDescription = "Favorite")
-                        }
+    var product by remember { mutableStateOf<Product?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var loading by remember { mutableStateOf(true) }
+    var extraInfo by remember { mutableStateOf<ExternalInfo?>(null) }
 
-                        Image(
-                            painter = painterResource(id = R.drawable.productdescription),
-                            contentDescription = "Product Image",
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .aspectRatio(1f),
-                            contentScale = ContentScale.Crop
-                        )
-                    }
-                }
-            }
+    // 🚀 Load product + extra info from GitHub
+    LaunchedEffect(id) {
+        if (id == null) {
+            error = "No product id"
+            loading = false
+            return@LaunchedEffect
+        }
+        loading = true
+        runCatching { repo.one(id) }
+            .onSuccess { product = it; error = null }
+            .onFailure { error = it.message ?: "Failed to load product" }
+        loading = false
 
-            // Right side: description and details, scrollable
+        // Fetch external info (shared for all)
+        extraInfo = ExternalDescriptions.fetch()
+    }
+
+    when {
+        loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+        error != null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text("Error: $error", color = MaterialTheme.colorScheme.error)
+        }
+        product != null -> {
+            val p = product!!
             Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
+                Modifier
+                    .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(start = 8.dp)
-            ) {
-                // Product Details Section (same as your existing code)
-
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                    shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                text = stringResource(R.string.product_name),
-                                fontSize = 22.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Row {
-                                Text(
-                                    text = stringResource(R.string.original_price),
-                                    style = TextStyle(textDecoration = TextDecoration.LineThrough),
-                                    color = colorResource(id = R.color.priceRed)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = stringResource(R.string.discounted_price),
-                                    fontWeight = FontWeight.Bold,
-                                    color = colorResource(id = R.color.priceGreen)
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        Text(text = stringResource(R.string.size))
-                        Row {
-                            listOf("S", "M", "L").forEach { size ->
-                                Box(
-                                    modifier = Modifier
-                                        .padding(4.dp)
-                                        .background(Color.LightGray, shape = RoundedCornerShape(8.dp))
-                                        .padding(horizontal = 12.dp, vertical = 6.dp)
-                                ) {
-                                    Text(size, color = Color.Black)
-                                }
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        Text(text = stringResource(R.string.about))
-
-                        Text(
-                            text = if (isExpanded) fullDescription else collapsedDescription,
-                            color = Color.Gray
-                        )
-
-                        TextButton(onClick = { isExpanded = !isExpanded }) {
-                            Text(
-                                text = if (isExpanded) "View Less" else "View More",
-                                color = colorResource(id = R.color.black),
-                                fontSize = 14.sp,
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Button(
-                                    onClick = {},
-                                    colors = ButtonDefaults.buttonColors(containerColor = colorResource(id = R.color.black))
-                                ) {
-                                    Text("-")
-                                }
-                                Text("2", modifier = Modifier.padding(horizontal = 8.dp))
-                                Button(
-                                    onClick = {},
-                                    colors = ButtonDefaults.buttonColors(containerColor = colorResource(id = R.color.black))
-                                ) {
-                                    Text("+")
-                                }
-                            }
-
-                            Button(
-                                onClick = {},
-                                colors = ButtonDefaults.buttonColors(containerColor = colorResource(id = R.color.button))
-                            ) {
-                                Text(text = stringResource(R.string.add_to_cart), color = Color.White)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    } else {
-        // Portrait: your original vertical layout (no changes)
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(pink)
-                .verticalScroll(rememberScrollState())
-        ) {
-
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
                     .padding(16.dp),
-                shape = RoundedCornerShape(20.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Box(modifier = Modifier.background(pink)) {
-                    Column {
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            IconButton(onClick = { navController.navigate(AppScreen.product.name) }) {
-                                Icon(Icons.Default.ArrowBack, contentDescription = "Back")
-                            }
-                            Icon(Icons.Default.FavoriteBorder, contentDescription = "Favorite")
-                        }
-
-                        Image(
-                            painter = painterResource(id = R.drawable.productdescription),
-                            contentDescription = "Product Image",
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .aspectRatio(1f),
-                            contentScale = ContentScale.Crop
-                        )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = { navController.navigateUp() }) {
+                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
                     }
-                }
-            }
-
-            // Product Details Section
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = stringResource(R.string.product_name),
-                            fontSize = 22.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Row {
-                            Text(
-                                text = stringResource(R.string.original_price),
-                                style = TextStyle(textDecoration = TextDecoration.LineThrough),
-                                color = colorResource(id = R.color.priceRed)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = stringResource(R.string.discounted_price),
-                                fontWeight = FontWeight.Bold,
-                                color = colorResource(id = R.color.priceGreen)
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Text(text = stringResource(R.string.size))
-                    Row {
-                        listOf("S", "M", "L").forEach { size ->
-                            Box(
-                                modifier = Modifier
-                                    .padding(4.dp)
-                                    .background(Color.LightGray, shape = RoundedCornerShape(8.dp))
-                                    .padding(horizontal = 12.dp, vertical = 6.dp)
-                            ) {
-                                Text(size, color = Color.Black)
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Text(text = stringResource(R.string.about))
-
+                    Spacer(Modifier.width(8.dp))
                     Text(
-                        text = if (isExpanded) fullDescription else collapsedDescription,
-                        color = Color.Gray
+                        p.name,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
                     )
-
-                    TextButton(onClick = { isExpanded = !isExpanded }) {
-                        Text(
-                            text = if (isExpanded) "View Less" else "View More",
-                            color = colorResource(id = R.color.black),
-                            fontSize = 14.sp,
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Button(
-                                onClick = {},
-                                colors = ButtonDefaults.buttonColors(containerColor = colorResource(id = R.color.black))
-                            ) {
-                                Text("-")
-                            }
-                            Text("2", modifier = Modifier.padding(horizontal = 8.dp))
-                            Button(
-                                onClick = {},
-                                colors = ButtonDefaults.buttonColors(containerColor = colorResource(id = R.color.black))
-                            ) {
-                                Text("+")
-                            }
-                        }
-
-                        Button(
-                            onClick = {},
-                            colors = ButtonDefaults.buttonColors(containerColor = colorResource(id = R.color.button))
-                        ) {
-                            Text(text = stringResource(R.string.add_to_cart), color = Color.White)
-                        }
-                    }
                 }
+
+                Surface(shape = RoundedCornerShape(20.dp), tonalElevation = 6.dp) {
+                    ProductImage(
+                        raw = p.image_url,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(320.dp),
+                        contentScale = ContentScale.Crop
+                    )
+                }
+
+                ProductInfoSection(p, navController, extraInfo)
             }
         }
+    }
+}
+
+@Composable
+private fun ProductInfoSection(
+    p: Product,
+    navController: NavHostController,
+    extra: ExternalInfo? = null
+) {
+    var seeMore by remember { mutableStateOf(false) }
+    val ctx = LocalContext.current
+    var inWishlist by remember { mutableStateOf(WishlistStore.isInWishlist(ctx, p.id)) }
+    var debugMsg by remember { mutableStateOf("") }
+
+    ElevatedCard(shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+
+            // Header
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(p.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                StatusPill("In Stock")
+            }
+
+            // Wishlist toggle
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Checkbox(
+                    checked = inWishlist,
+                    onCheckedChange = {
+                        try {
+                            inWishlist = WishlistStore.toggle(ctx, p)
+                            debugMsg = if (inWishlist) "Added to wishlist" else "Removed from wishlist"
+                        } catch (e: Exception) {
+                            debugMsg = "Toggle error: ${e.message}"
+                        }
+                    }
+                )
+                Text(if (inWishlist) "In Wishlist" else "Add to Wishlist", style = MaterialTheme.typography.bodyMedium)
+            }
+
+            if (debugMsg.isNotEmpty()) {
+                Text(text = debugMsg, color = Color.Gray, style = MaterialTheme.typography.labelSmall)
+            }
+
+            // Price
+            Text(
+                text = "Rs. %,.2f".format(p.price),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+
+            // API Description
+            if (!p.description.isNullOrBlank()) {
+                val maxChars = 100
+                val desc = if (seeMore || p.description!!.length <= maxChars)
+                    p.description!!
+                else
+                    p.description!!.take(maxChars) + "..."
+                Text(desc, style = MaterialTheme.typography.bodyMedium)
+                if (p.description!!.length > maxChars) {
+                    TextButton(onClick = { seeMore = !seeMore }) {
+                        Text(if (seeMore) "See less" else "See more")
+                    }
+                }
+            }
+
+            // 🧴 External info section (shared JSON)
+            if (extra != null) {
+                Spacer(Modifier.height(8.dp))
+                Divider(thickness = 1.dp, color = Color(0x33FFFFFF))
+                Text(
+                    "Product Details (from GitHub JSON)",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.primary
+                )
+                if (extra.ingredients.isNotEmpty()) {
+                    Text("Ingredients:", fontWeight = FontWeight.SemiBold)
+                    extra.ingredients.forEach {
+                        Text("• $it", style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+                extra.usage?.let {
+                    Spacer(Modifier.height(6.dp))
+                    Text("Usage: $it", style = MaterialTheme.typography.bodyMedium)
+                }
+                extra.benefits?.let {
+                    Spacer(Modifier.height(6.dp))
+                    Text("Benefits: $it", style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+
+            // Buttons row
+            Spacer(Modifier.height(8.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedButton(
+                    onClick = {
+                        CartStore.add(ctx, p, qty = 1)
+                        Toast.makeText(ctx, "Added to cart", Toast.LENGTH_SHORT).show()
+                    },
+                    shape = RoundedCornerShape(24.dp),
+                    modifier = Modifier.weight(1f).height(44.dp)
+                ) { Text("Add to Cart") }
+
+                Button(
+                    onClick = { /* TODO buy-now */ },
+                    shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE53955), contentColor = Color.White),
+                    modifier = Modifier.weight(1f).height(44.dp)
+                ) { Text("Buy Now") }
+            }
+
+            // Back button
+            TextButton(onClick = { navController.popBackStack() }, modifier = Modifier.align(Alignment.Start)) {
+                Text("Back to Products")
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatusPill(text: String) {
+    Surface(shape = CircleShape, color = Color(0xFFDFF4E5), contentColor = Color(0xFF1E8E3E)) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            maxLines = 1
+        )
     }
 }

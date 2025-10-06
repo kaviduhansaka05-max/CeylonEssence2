@@ -1,0 +1,34 @@
+[
+  {
+    "image": "catogary2",
+    "name": "Ceylon Tea",
+    "price": "$12.99",
+    "description": "Organic Green Tea leaves for a refreshing taste..."
+  },
+  {
+    "image": "catogary1",
+    "name": "Green Tea",
+    "price": "$9.49",
+    "description": "Organic Green Tea leaves for a refreshing taste..."
+  },
+  {
+    "image": "catogary3",
+    "name": "Herbal Mix",
+    "price": "$15.00",
+    "description": "Organic Green Tea leaves for a refreshing taste..."
+  },
+  {
+    "image": "catogary4",
+    "name": "Black Tea",
+    "price": "$10.50",
+    "description": "Premium Ceylon Tea sourced from Sri Lanka..."
+
+  },
+
+  {
+    "image": "catogary5",
+    "name": "Black Tea",
+    "price": "$10.50",
+    "description": "Organic Green Tea leaves for a refreshing taste..."
+  }
+]
