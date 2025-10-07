@@ -1,15 +1,16 @@
 package com.example.ceylonessence.screens
 
 import android.net.Uri
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -23,6 +24,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -36,6 +38,7 @@ import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import androidx.navigation.NavHostController
 import com.example.ceylonessence.AppScreen
+import com.example.ceylonessence.R
 import com.example.ceylonessence.data.DataSource
 import com.example.ceylonessence.data.OfflineProducts
 import com.example.ceylonessence.data.Product
@@ -48,18 +51,13 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.min
 
-/* ---------------- Sizes for Hot Sellers Carousel ---------------- */
 private val FEATURED_CARD_WIDTH = 236.dp
-private val FEATURED_CARD_HEIGHT = 260.dp   // 🔼 taller hot-seller cards
+private val FEATURED_CARD_HEIGHT = 260.dp
 private const val FEATURED_MAX_SCALE = 1.32f
 private const val FEATURED_MIN_SCALE = 0.94f
 
-/* ---------------- MAIN HOME SCREEN ---------------- */
 @Composable
-fun HomeScreen(
-    navController: NavHostController,
-    state: AuthState
-) {
+fun HomeScreen(navController: NavHostController, state: AuthState) {
     val name = state.user?.name?.takeIf { it.isNotBlank() } ?: "there"
     val api = LocalApi.current
     val ctx = LocalContext.current
@@ -78,7 +76,6 @@ fun HomeScreen(
         else -> offline
     }
 
-    // Scrollable page
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -86,7 +83,6 @@ fun HomeScreen(
             .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        // Greeting
         Column {
             Text("Discover", style = MaterialTheme.typography.titleMedium)
             Text(
@@ -96,72 +92,41 @@ fun HomeScreen(
             )
         }
 
-        // 🎥 Video Banner Carousel (muted autoplay)
         HomeVideoBanner()
 
-        // Dynamic categories (from data)
-        // Dynamic categories (use both API + Offline fallback)
-        val allItems = remember {
-            // Load from featured + offline data to ensure categories exist
-            (hot?.featured ?: emptyList()) + OfflineProducts.load(ctx)
-        }
-        val dynamicCategories = remember(allItems) {
-            buildList {
-                add("All")
-                addAll(
-                    allItems.mapNotNull { product ->
-                        // Some of your products may not have category property defined, fallback by name detection
-                        product.category?.trim()
-                            ?: when {
-                                product.name.contains("Perfume", true) -> "Perfume"
-                                product.name.contains("Cream", true) -> "Skincare"
-                                product.name.contains("Tea", true) -> "Tea"
-                                product.name.contains("Oil", true) -> "Herbal"
-                                else -> ""
-                            }
-                    }
-                        .filter { it.isNotEmpty() }
-                        .distinct()
-                        .sorted()
-                )
-            }
-        }
+        // 🟣 Category icons
+        SectionTitle("Categories", onSeeAll = { navController.navigate(AppScreen.product.name) })
+        CategoryIconRow(onClick = { navController.navigate(AppScreen.product.name) })
 
-
-        // Categories section
-        SectionTitle("Category", onSeeAll = { navController.navigate(AppScreen.product.name) })
-        ScalingCategoryRow(
-            categories = dynamicCategories,
-            onClick = { navController.navigate(AppScreen.product.name) }
-        )
-
-        // Offline chip if needed
         if (hot?.error != null && featured.isEmpty()) {
             AssistChip(onClick = {}, label = { Text("Showing offline products: ${hot.error}") })
         }
 
-        // Hot Sellers
-        SectionTitle("Hot sellers")
-        if (featured.isNotEmpty()) {
-            FeaturedCarousel(
-                items = featured,
-                onView = { p ->
-                    navController.currentBackStackEntry?.savedStateHandle?.set("productId", p.id)
-                    navController.navigate(AppScreen.productdescription.name)
+        SectionTitle("Hot Sellers")
+        when {
+            hot == null || hot.isLoading -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }
-            )
-        } else {
-            HeroDiscoverCard(
-                title = "Skincare Serum",
-                subtitle = "Glow & hydrate",
-                chip = "Trending",
-                cta = "Shop now",
-                onCta = { navController.navigate(AppScreen.product.name) }
-            )
+            }
+
+            featured.isNotEmpty() -> {
+                FeaturedCarousel(
+                    items = featured,
+                    onView = { p ->
+                        navController.currentBackStackEntry?.savedStateHandle?.set("productId", p.id)
+                        navController.navigate(AppScreen.productdescription.name)
+                    }
+                )
+            }
         }
 
-        // Quick actions row
-        SectionTitle("Quick actions")
+        SectionTitle("Quick Actions")
         QuickActionsRow(
             onProducts = { navController.navigate(AppScreen.product.name) },
             onCart = { navController.navigate(AppScreen.cart.name) },
@@ -176,7 +141,6 @@ private fun HomeVideoBanner() {
     val context = LocalContext.current
     val videos = remember { DataSource.carouselItems }
 
-    // ExoPlayer setup (muted autoplay)
     val exoPlayer = remember {
         ExoPlayer.Builder(context).build().apply {
             videos.forEach { video ->
@@ -185,22 +149,19 @@ private fun HomeVideoBanner() {
             }
             prepare()
             playWhenReady = true
-            volume = 0f // 🔇 muted
+            volume = 0f
             repeatMode = ExoPlayer.REPEAT_MODE_ALL
         }
     }
 
-    DisposableEffect(Unit) {
-        onDispose { exoPlayer.release() }
-    }
+    DisposableEffect(Unit) { onDispose { exoPlayer.release() } }
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(420.dp) // cinematic height
+            .height(420.dp)
             .clip(RoundedCornerShape(24.dp))
     ) {
-        // Video player
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { ctx ->
@@ -212,7 +173,6 @@ private fun HomeVideoBanner() {
             }
         )
 
-        // Gradient overlay (cinematic fade)
         Box(
             modifier = Modifier
                 .matchParentSize()
@@ -223,7 +183,6 @@ private fun HomeVideoBanner() {
                 )
         )
 
-        // Text overlay
         Column(
             modifier = Modifier
                 .align(Alignment.BottomStart)
@@ -248,46 +207,52 @@ private fun HomeVideoBanner() {
                     contentColor = Color.White
                 ),
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
-            ) {
-                Text("Shop Now")
-            }
+            ) { Text("Shop Now") }
         }
     }
 }
 
-/* ---------------- HERO CARD (Fallback) ---------------- */
+/* ---------------- CATEGORY ICONS ---------------- */
 @Composable
-private fun HeroDiscoverCard(
-    title: String,
-    subtitle: String,
-    chip: String,
-    cta: String,
-    onCta: () -> Unit
-) {
-    val gradient = Brush.linearGradient(
-        colors = listOf(
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.30f),
-            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.30f),
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
-        )
+private fun CategoryIconRow(onClick: (String) -> Unit) {
+    val categories = listOf(
+        Pair("Cosmetics", R.drawable.catogary1),
+        Pair("Perfume", R.drawable.catogary2),
+        Pair("Skincare", R.drawable.catogary4),
+        Pair("Tea", R.drawable.catogary5),
+        Pair("Hair", R.drawable.catogary1)
     )
-    ElevatedCard(
-        shape = RoundedCornerShape(22.dp),
-        modifier = Modifier.fillMaxWidth().height(170.dp)
+
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(18.dp),
+        contentPadding = PaddingValues(horizontal = 6.dp),
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Box(
-            modifier = Modifier.fillMaxSize().background(gradient).padding(16.dp)
-        ) {
-            AssistChip(onClick = {}, label = { Text(chip) }, modifier = Modifier.align(Alignment.TopStart))
-            Column(Modifier.align(Alignment.BottomStart)) {
-                Text(title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold))
-                Text(
-                    subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(10.dp))
-                Button(onClick = onCta, shape = RoundedCornerShape(24.dp)) { Text(cta) }
+        items(categories) { (label, iconRes) ->
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.clickable { onClick(label) }
+            ) {
+                // ✅ Perfectly circular images
+                Surface(
+                    shape = CircleShape,
+                    color = Color(0xFFF8BBD0).copy(alpha = 0.3f),
+                    modifier = Modifier
+                        .size(70.dp)
+                        .clip(CircleShape),
+                    tonalElevation = 2.dp
+                ) {
+                    Image(
+                        painter = painterResource(id = iconRes),
+                        contentDescription = label,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(CircleShape), // keeps image perfectly circular
+                        contentScale = ContentScale.Crop // fits image correctly inside circle
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+                Text(label, style = MaterialTheme.typography.labelMedium, color = Color.White)
             }
         }
     }
@@ -299,9 +264,10 @@ private fun FeaturedCarousel(items: List<Product>, onView: (Product) -> Unit) {
     val state = rememberLazyListState()
     var listSize by remember { mutableStateOf(IntSize.Zero) }
 
+    // ✅ Reduced spacing between cards here ↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓
     LazyRow(
         state = state,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp), // 👈 tighter gap (was 8.dp)
         contentPadding = PaddingValues(horizontal = 8.dp),
         modifier = Modifier
             .fillMaxWidth()
@@ -326,96 +292,92 @@ private fun FeaturedCarousel(items: List<Product>, onView: (Product) -> Unit) {
                     .height(FEATURED_CARD_HEIGHT * FEATURED_MAX_SCALE),
                 contentAlignment = Alignment.Center
             ) {
-                FeaturedCard(product, scale) { onView(product) }
+                StyledProductCard(product, scale, onView)
             }
         }
     }
 }
 
-/* ---------------- CATEGORY ROW ---------------- */
+/* ---------------- PRODUCT CARD STYLE ---------------- */
 @Composable
-private fun ScalingCategoryRow(categories: List<String>, onClick: (String) -> Unit) {
-    val state = rememberLazyListState()
-    var listSize by remember { mutableStateOf(IntSize.Zero) }
-    val scope = rememberCoroutineScope()
-
-    LazyRow(
-        state = state,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        contentPadding = PaddingValues(horizontal = 2.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .onGloballyPositioned { listSize = it.size }
-    ) {
-        itemsIndexed(categories) { index, label ->
-            val scale = remember(state.firstVisibleItemIndex, state.firstVisibleItemScrollOffset, listSize) {
-                derivedStateOf {
-                    scalingForItem(
-                        index = index,
-                        state = state,
-                        viewportWidthPx = if (listSize.width > 0) listSize.width else return@derivedStateOf 1f,
-                        itemWidthDp = 90.dp,
-                        minScale = 0.92f,
-                        maxScale = 1.18f
-                    )
-                }
-            }.value
-
-            FilterChip(
-                selected = index == 0,
-                onClick = {
-                    onClick(label)
-                    if (listSize.width > 0) {
-                        scope.launch { state.animateCenterItem(index, listSize.width, 90.dp) }
-                    }
-                },
-                label = { Text(label) },
-                shape = RoundedCornerShape(22.dp),
-                modifier = Modifier
-                    .height(42.dp)
-                    .width(100.dp)
-                    .graphicsLayer(scaleX = scale, scaleY = scale)
-            )
-        }
-    }
-}
-
-private suspend fun LazyListState.animateCenterItem(index: Int, viewportWidthPx: Int, itemWidth: Dp) {
-    val item = layoutInfo.visibleItemsInfo.firstOrNull { it.index == index } ?: return
-    val itemCenter = item.offset + item.size / 2f
-    val viewportCenter = viewportWidthPx / 2f
-    animateScrollBy(itemCenter - viewportCenter)
-}
-
-/* ---------------- CARDS, ACTIONS, HELPERS ---------------- */
-@Composable
-private fun FeaturedCard(product: Product, scale: Float, onClick: () -> Unit) {
+private fun StyledProductCard(product: Product, scale: Float, onView: (Product) -> Unit) {
     ElevatedCard(
-        onClick = onClick,
-        shape = RoundedCornerShape(24.dp),
+        onClick = { onView(product) },
+        shape = RoundedCornerShape(18.dp),
         modifier = Modifier
-            .width(FEATURED_CARD_WIDTH)
-            .height(FEATURED_CARD_HEIGHT)
+            .width(200.dp)
             .graphicsLayer(scaleX = scale, scaleY = scale),
-        elevation = CardDefaults.elevatedCardElevation(defaultElevation = if (scale > 1f) 8.dp else 2.dp)
+        colors = CardDefaults.elevatedCardColors(containerColor = Color(0xFF1E1B1F))
     ) {
         Column {
             ProductImage(
                 raw = product.image_url,
-                modifier = Modifier.fillMaxWidth().height(160.dp), // 🔼 image area taller
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(140.dp),
                 contentScale = ContentScale.Crop
             )
-            Column(Modifier.padding(14.dp)) {
-                Text(product.name, style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Spacer(Modifier.height(6.dp))
-                Text("Rs. %,.2f".format(product.price),
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold))
+
+            Column(Modifier.padding(12.dp)) {
+                Text(
+                    product.name,
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = Color.White
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "Rs. %,.2f".format(product.price),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                    color = Color.White
+                )
+                Spacer(Modifier.height(8.dp))
+                StatusPill("In Stock")
+                Spacer(Modifier.height(10.dp))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    OutlinedButton(
+                        onClick = {},
+                        shape = RoundedCornerShape(24.dp),
+                        modifier = Modifier.weight(1f).height(38.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
+                    ) { Text("Add") }
+
+                    Button(
+                        onClick = { onView(product) },
+                        shape = RoundedCornerShape(24.dp),
+                        modifier = Modifier.weight(1f).height(38.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFFE53955),
+                            contentColor = Color.White
+                        )
+                    ) { Text("Buy") }
+                }
             }
         }
     }
 }
 
+/* ---------------- STOCK PILL ---------------- */
+@Composable
+private fun StatusPill(text: String) {
+    Surface(
+        shape = CircleShape,
+        color = Color(0xFFDFF4E5),
+        contentColor = Color(0xFF1E8E3E)
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+        )
+    }
+}
+
+/* ---------------- MISC ---------------- */
 @Composable
 private fun SectionTitle(title: String, onSeeAll: (() -> Unit)? = null) {
     Row(
@@ -438,7 +400,7 @@ private fun QuickActionsRow(onProducts: () -> Unit, onCart: () -> Unit, onAccoun
 }
 
 @Composable
-private fun ActionCard(title: String, icon: @Composable () -> Unit, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun ActionCard(title: String, icon: @Composable () -> Unit, modifier: Modifier, onClick: () -> Unit) {
     ElevatedCard(
         onClick = onClick,
         modifier = modifier,
@@ -461,7 +423,6 @@ private fun ActionCard(title: String, icon: @Composable () -> Unit, modifier: Mo
     }
 }
 
-/* ---------------- HELPERS ---------------- */
 private fun lerp(start: Float, stop: Float, fraction: Float): Float =
     (start * (1 - fraction) + stop * fraction)
 
