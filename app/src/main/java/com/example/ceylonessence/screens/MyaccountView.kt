@@ -148,7 +148,10 @@ fun MyaccountView(
                 .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            AccountOption(Icons.Default.Person, "Profile Details", "View and edit your personal info") {}
+            AccountOption(Icons.Default.Person, "Profile Details", "View and edit your personal info") {
+                navController.navigate(AppScreen.profile_details.name)
+            }
+
             AccountOption(Icons.Default.Payment, "Payment Methods", "Securely manage your payment options") {
                 showFingerprintPrompt(mainActivity, context, navController)
             }

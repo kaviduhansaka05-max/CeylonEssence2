@@ -13,7 +13,7 @@ import com.example.ceylonessence.screens.*
 import com.example.ceylonessence.viewmodels.AuthViewModel
 
 enum class AppScreen {
-    Splash, login, Home, product, cart, account, productdescription, register, wishlist, PaymentMethods, checkout_page, order_details
+    Splash, login, Home, product, cart, account, productdescription, register, wishlist, PaymentMethods, checkout_page, order_details , profile_details
 }
 
 @Composable
@@ -139,6 +139,9 @@ fun CeylonEssenceApp(
                 //  Order Details
                 composable(AppScreen.order_details.name) {
                     OrderDetailsScreen(navController)
+                }
+                composable(AppScreen.profile_details.name) {
+                    ProfileDetailsScreen(state = state, onBack = { navController.popBackStack() })
                 }
             }
         }

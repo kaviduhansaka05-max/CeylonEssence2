@@ -8,6 +8,8 @@ import android.net.NetworkRequest
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -17,7 +19,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -28,7 +30,6 @@ import androidx.navigation.NavHostController
 import com.example.ceylonessence.AppScreen
 import com.example.ceylonessence.data.OfflineProducts
 import com.example.ceylonessence.data.Product
-import com.example.ceylonessence.data.WishlistStore
 import com.example.ceylonessence.data.CartStore
 import com.example.ceylonessence.data.remote.ProductRepository
 import com.example.ceylonessence.di.LocalApi
@@ -37,14 +38,13 @@ import com.example.ceylonessence.viewmodels.ProductViewModel
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
-/* ----------------------------- Network State ----------------------------- */
+/* ----------------------------- Connectivity Bar ----------------------------- */
 @Composable
 private fun ConnectivityStatusBar(context: Context) {
     var isOnline by remember { mutableStateOf(checkConnection(context)) }
     var message by remember { mutableStateOf(if (isOnline) "🌐 Online" else "⚠️ Connectivity lost") }
     var showBar by remember { mutableStateOf(true) }
 
-    // Register for real-time connectivity updates
     DisposableEffect(Unit) {
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         val callback = object : ConnectivityManager.NetworkCallback() {
@@ -69,7 +69,6 @@ private fun ConnectivityStatusBar(context: Context) {
         onDispose { cm.unregisterNetworkCallback(callback) }
     }
 
-    // Hide "Back online" after 2s, keep "Online" persistent
     LaunchedEffect(message) {
         if (message == "✅ Back online") {
             delay(2000)
@@ -98,19 +97,15 @@ private fun ConnectivityStatusBar(context: Context) {
         ) {
             Text(
                 text = message,
-                modifier = Modifier
-                    .padding(8.dp)
-                    .fillMaxWidth(),
+                modifier = Modifier.padding(8.dp),
                 color = textColor,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold
             )
-
         }
     }
 }
 
-// Helper to check current connection when screen opens
 private fun checkConnection(context: Context): Boolean {
     val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
     val network = cm.activeNetwork ?: return false
@@ -127,8 +122,6 @@ fun ProductScreen(navController: NavHostController) {
     val offlineItems by remember { mutableStateOf(OfflineProducts.load(context)) }
 
     Column(Modifier.fillMaxSize()) {
-
-        // 🌐 Connectivity banner
         ConnectivityStatusBar(context)
 
         if (api == null) {
@@ -181,6 +174,8 @@ private fun ProductGrid(
     offlineBanner: String? = null
 ) {
     val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
 
     val minPrice = remember(items) { items.minOfOrNull { it.price } ?: 0.0 }.toFloat()
     val maxPrice = remember(items) { items.maxOfOrNull { it.price } ?: 0.0 }.toFloat()
@@ -208,42 +203,22 @@ private fun ProductGrid(
         }
     }
 
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
-        contentPadding = PaddingValues(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        modifier = Modifier.fillMaxSize()
-    ) {
-        // Header section
-        item(span = { GridItemSpan(2) }) {
-            Column(Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        "Products",
-                        style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp),
-                        fontWeight = FontWeight.Bold
-                    )
-                    IconButton(onClick = {
-                        try {
-                            navController.navigate(AppScreen.wishlist.name)
-                        } catch (_: Exception) {
-                        }
-                    }) {
-                        Icon(
-                            imageVector = Icons.Filled.Favorite,
-                            contentDescription = "Wishlist",
-                            tint = Color(0xFFE53955)
-                        )
-                    }
-                }
-
+    if (isLandscape) {
+        // 🌄 Landscape: filter bar left, products right
+        Row(Modifier.fillMaxSize().padding(8.dp)) {
+            Column(
+                modifier = Modifier
+                    .weight(0.45f)
+                    .fillMaxHeight()
+                    .verticalScroll(rememberScrollState())
+                    .padding(8.dp)
+            ) {
+                Text(
+                    "Products",
+                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp),
+                    fontWeight = FontWeight.Bold
+                )
                 Spacer(Modifier.height(8.dp))
-
                 if (!offlineBanner.isNullOrBlank()) {
                     AssistChip(
                         onClick = {},
@@ -266,26 +241,111 @@ private fun ProductGrid(
                     onPriceChange = { priceRange = it }
                 )
             }
-        }
 
-        // Product cards
-        items(filtered) { p ->
-            ProductCard(
-                product = p,
-                onView = {
-                    navController.currentBackStackEntry?.savedStateHandle?.set("productId", p.id)
-                    navController.navigate(AppScreen.productdescription.name)
-                },
-                onAddToCart = {
-                    CartStore.add(context, p, qty = 1)
-                    Toast.makeText(context, "Added to cart", Toast.LENGTH_SHORT).show()
+            // ✅ Products on the right
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                contentPadding = PaddingValues(8.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            ) {
+                items(filtered) { p ->
+                    ProductCard(
+                        product = p,
+                        onView = {
+                            navController.currentBackStackEntry?.savedStateHandle?.set("productId", p.id)
+                            navController.navigate(AppScreen.productdescription.name)
+                        },
+                        onAddToCart = {
+                            CartStore.add(context, p, qty = 1)
+                            Toast.makeText(context, "Added to cart", Toast.LENGTH_SHORT).show()
+                        }
+                    )
                 }
-            )
+            }
+        }
+    } else {
+        // 📱 Portrait (default)
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            contentPadding = PaddingValues(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.fillMaxSize()
+        ) {
+            item(span = { GridItemSpan(2) }) {
+                Column(Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "Products",
+                            style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp),
+                            fontWeight = FontWeight.Bold
+                        )
+                        IconButton(onClick = {
+                            try {
+                                navController.navigate(AppScreen.wishlist.name)
+                            } catch (_: Exception) {
+                            }
+                        }) {
+                            Icon(
+                                imageVector = Icons.Filled.Favorite,
+                                contentDescription = "Wishlist",
+                                tint = Color(0xFFE53955)
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.height(8.dp))
+
+                    if (!offlineBanner.isNullOrBlank()) {
+                        AssistChip(
+                            onClick = {},
+                            label = { Text("Offline: $offlineBanner") },
+                            colors = AssistChipDefaults.assistChipColors(
+                                containerColor = Color(0x33FF1744),
+                                labelColor = Color(0xFFFF1744)
+                            )
+                        )
+                        Spacer(Modifier.height(8.dp))
+                    }
+
+                    FilterBar(
+                        categories = categories,
+                        selectedCategory = selectedCategory,
+                        onCategoryChange = { selectedCategory = it },
+                        minPrice = minPrice,
+                        maxPrice = maxPrice,
+                        priceRange = priceRange,
+                        onPriceChange = { priceRange = it }
+                    )
+                }
+            }
+
+            items(filtered) { p ->
+                ProductCard(
+                    product = p,
+                    onView = {
+                        navController.currentBackStackEntry?.savedStateHandle?.set("productId", p.id)
+                        navController.navigate(AppScreen.productdescription.name)
+                    },
+                    onAddToCart = {
+                        CartStore.add(context, p, qty = 1)
+                        Toast.makeText(context, "Added to cart", Toast.LENGTH_SHORT).show()
+                    }
+                )
+            }
         }
     }
 }
 
-/* ----------------------------- Filter & Card ----------------------------- */
+/* ----------------------------- Filter Bar ----------------------------- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun FilterBar(
@@ -324,22 +384,35 @@ private fun FilterBar(
                 "Price: Rs. ${priceRange.start.roundToInt()} - Rs. ${priceRange.endInclusive.roundToInt()}",
                 style = MaterialTheme.typography.labelLarge
             )
+
             Slider(
                 value = priceRange.start,
                 onValueChange = { onPriceChange(it..priceRange.endInclusive.coerceAtLeast(it)) },
                 valueRange = minPrice..maxPrice,
+                colors = SliderDefaults.colors(
+                    thumbColor = Color(0xFFE53955),
+                    activeTrackColor = Color(0xFFE53955),
+                    inactiveTrackColor = Color(0x33E53955)
+                ),
                 modifier = Modifier.fillMaxWidth()
             )
+
             Slider(
                 value = priceRange.endInclusive,
                 onValueChange = { onPriceChange(priceRange.start.coerceAtMost(it)..it) },
                 valueRange = minPrice..maxPrice,
+                colors = SliderDefaults.colors(
+                    thumbColor = Color(0xFFE53955),
+                    activeTrackColor = Color(0xFFE53955),
+                    inactiveTrackColor = Color(0x33E53955)
+                ),
                 modifier = Modifier.fillMaxWidth()
             )
         }
     }
 }
 
+/* ----------------------------- Product Card ----------------------------- */
 @Composable
 fun ProductCard(
     product: Product,
@@ -354,7 +427,7 @@ fun ProductCard(
                     .fillMaxWidth()
                     .height(180.dp)
                     .padding(bottom = 8.dp),
-                contentScale = ContentScale.Crop
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop
             )
 
             Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
@@ -381,28 +454,23 @@ fun ProductCard(
 
                 Spacer(Modifier.height(12.dp))
 
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlinedButton(
-                        onClick = onAddToCart,
-                        shape = RoundedCornerShape(24.dp),
-                        modifier = Modifier.weight(1f).height(42.dp)
-                    ) { Text("Add to Cart") }
-
-                    Button(
-                        onClick = onView,
-                        shape = RoundedCornerShape(24.dp),
-                        modifier = Modifier.weight(1f).height(42.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFE53955),
-                            contentColor = Color.White
-                        )
-                    ) { Text("Buy Now") }
-                }
+                Button(
+                    onClick = onAddToCart,
+                    shape = RoundedCornerShape(24.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(42.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFFE53955),
+                        contentColor = Color.White
+                    )
+                ) { Text("Add to Cart") }
             }
         }
     }
 }
 
+/* ----------------------------- Status Pill ----------------------------- */
 @Composable
 private fun StatusPill(text: String) {
     Surface(shape = CircleShape, color = Color(0xFFDFF4E5), contentColor = Color(0xFF1E8E3E)) {

@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
@@ -39,13 +40,18 @@ fun CartView(navController: NavHostController) {
 
     if (items.isEmpty()) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(16.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text("Your cart is empty", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(12.dp))
-            Button(onClick = { navController.popBackStack() }) { Text("Back to shop") }
+            Button(
+                onClick = { navController.popBackStack() },
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE53955))
+            ) { Text("Back to shop", color = Color.White) }
         }
         return
     }
@@ -57,7 +63,6 @@ fun CartView(navController: NavHostController) {
                 .background(MaterialTheme.colorScheme.background)
                 .padding(16.dp)
         ) {
-            // Items
             Column(
                 modifier = Modifier.weight(1f).fillMaxHeight()
             ) {
@@ -96,7 +101,6 @@ fun CartView(navController: NavHostController) {
             }
         }
     } else {
-        // Portrait
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -147,12 +151,16 @@ private fun CartItemRow(
 ) {
     ElevatedCard(shape = RoundedCornerShape(12.dp)) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             ProductImage(
                 raw = line.product.image_url,
-                modifier = Modifier.size(80.dp).clip(RoundedCornerShape(8.dp)),
+                modifier = Modifier
+                    .size(80.dp)
+                    .clip(RoundedCornerShape(8.dp)),
                 contentScale = ContentScale.Crop
             )
 
@@ -160,16 +168,35 @@ private fun CartItemRow(
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(line.product.name, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text("Rs. %,.2f".format(line.product.price), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    "Rs. %,.2f".format(line.product.price),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedButton(onClick = onDec, contentPadding = PaddingValues(0.dp), modifier = Modifier.size(36.dp)) { Text("-") }
-                Text("${line.qty}", modifier = Modifier.width(32.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                OutlinedButton(onClick = onInc, contentPadding = PaddingValues(0.dp), modifier = Modifier.size(36.dp)) { Text("+") }
+                OutlinedButton(
+                    onClick = onDec,
+                    contentPadding = PaddingValues(0.dp),
+                    modifier = Modifier.size(36.dp)
+                ) { Text("-") }
+
+                Text(
+                    "${line.qty}",
+                    modifier = Modifier.width(32.dp),
+                    textAlign = TextAlign.Center
+                )
+
+                OutlinedButton(
+                    onClick = onInc,
+                    contentPadding = PaddingValues(0.dp),
+                    modifier = Modifier.size(36.dp)
+                ) { Text("+") }
             }
 
-            IconButton(onClick = onRemove) { Icon(Icons.Default.Delete, contentDescription = "Remove") }
+            IconButton(onClick = onRemove) {
+                Icon(Icons.Default.Delete, contentDescription = "Remove")
+            }
         }
     }
 }
@@ -182,34 +209,76 @@ private fun CartSummaryPanel(
     onBack: () -> Unit
 ) {
     val shippingLabel = stringResource(id = R.string.summary_shipping_free)
-    val total = subtotal // free shipping
+    val total = subtotal
+
+    // 💗 Soft pink translucent background
+    val cardColor = Color(0xFFFFCDD2).copy(alpha = 0.3f)
+    val textColor = Color.White
 
     ElevatedCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp)
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.elevatedCardColors(containerColor = cardColor)
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
-            Text(text = stringResource(id = R.string.summary_title), fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Text(
+                text = stringResource(id = R.string.summary_title),
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp,
+                color = textColor
+            )
+
             Spacer(Modifier.height(8.dp))
-            SummaryRow(stringResource(id = R.string.summary_items), "$itemCount")
-            SummaryRow(stringResource(id = R.string.summary_subtotal), "Rs. %,.2f".format(subtotal))
-            SummaryRow(stringResource(id = R.string.summary_shipping), shippingLabel)
-            SummaryRow(stringResource(id = R.string.summary_total), "Rs. %,.2f".format(total), bold = true)
-            Spacer(Modifier.height(12.dp))
-            Button(onClick = onCheckout, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
-                Text(stringResource(id = R.string.checkout_button))
+
+            SummaryRow("Items", "$itemCount", textColor)
+            SummaryRow("Subtotal", "Rs. %,.2f".format(subtotal), textColor)
+            SummaryRow("Shipping", shippingLabel, textColor)
+            SummaryRow("TOTAL", "Rs. %,.2f".format(total), textColor, bold = true)
+
+            Spacer(Modifier.height(14.dp))
+
+            // 🔴 Red checkout button
+            Button(
+                onClick = onCheckout,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE53955))
+            ) {
+                Text(
+                    text = stringResource(id = R.string.checkout_button),
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold
+                )
             }
+
+            Spacer(Modifier.height(8.dp))
             TextButton(onClick = onBack, modifier = Modifier.align(Alignment.Start)) {
-                Text(stringResource(id = R.string.back_to_shop))
+                Text("<Back to shop", color = textColor.copy(alpha = 0.9f))
             }
         }
     }
 }
 
 @Composable
-private fun SummaryRow(label: String, value: String, bold: Boolean = false, color: Color = MaterialTheme.colorScheme.onSurface) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(text = label, color = color, fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal)
-        Text(text = value, color = color, fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal)
+private fun SummaryRow(
+    label: String,
+    value: String,
+    color: Color,
+    bold: Boolean = false
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = label,
+            color = color,
+            fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal
+        )
+        Text(
+            text = value,
+            color = color,
+            fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal
+        )
     }
 }

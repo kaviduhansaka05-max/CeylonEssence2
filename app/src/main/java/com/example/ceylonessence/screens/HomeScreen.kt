@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -76,62 +77,142 @@ fun HomeScreen(navController: NavHostController, state: AuthState) {
         else -> offline
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
-    ) {
-        Column {
-            Text("Discover", style = MaterialTheme.typography.titleMedium)
-            Text(
-                "Welcome, $name",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
 
-        HomeVideoBanner()
-
-        // 🟣 Category icons
-        SectionTitle("Categories", onSeeAll = { navController.navigate(AppScreen.product.name) })
-        CategoryIconRow(onClick = { navController.navigate(AppScreen.product.name) })
-
-        if (hot?.error != null && featured.isEmpty()) {
-            AssistChip(onClick = {}, label = { Text("Showing offline products: ${hot.error}") })
-        }
-
-        SectionTitle("Hot Sellers")
-        when {
-            hot == null || hot.isLoading -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(200.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-                }
+    if (isLandscape) {
+        // 🌄 Landscape Layout: video left, scrollable content right
+        Row(
+            Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+        ) {
+            // Left side: fixed video
+            Box(
+                modifier = Modifier
+                    .weight(0.6f)
+                    .fillMaxHeight()
+                    .padding(12.dp)
+                    .clip(RoundedCornerShape(20.dp))
+            ) {
+                HomeVideoBanner()
             }
 
-            featured.isNotEmpty() -> {
-                FeaturedCarousel(
-                    items = featured,
-                    onView = { p ->
-                        navController.currentBackStackEntry?.savedStateHandle?.set("productId", p.id)
-                        navController.navigate(AppScreen.productdescription.name)
+            // Right side: scrollable column
+            Column(
+                modifier = Modifier
+                    .weight(0.9f)
+                    .fillMaxHeight()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp)
+            ) {
+                Column {
+                    Text("Discover", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Welcome, $name",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                SectionTitle("Categories", onSeeAll = { navController.navigate(AppScreen.product.name) })
+                CategoryIconRow(onClick = { navController.navigate(AppScreen.product.name) })
+
+                if (hot?.error != null && featured.isEmpty()) {
+                    AssistChip(onClick = {}, label = { Text("Showing offline products: ${hot.error}") })
+                }
+
+                SectionTitle("Hot Sellers")
+                when {
+                    hot == null || hot.isLoading -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(200.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                        }
                     }
+
+                    featured.isNotEmpty() -> {
+                        FeaturedCarousel(
+                            items = featured,
+                            onView = { p ->
+                                navController.currentBackStackEntry?.savedStateHandle?.set("productId", p.id)
+                                navController.navigate(AppScreen.productdescription.name)
+                            }
+                        )
+                    }
+                }
+
+                SectionTitle("Quick Actions")
+                QuickActionsRow(
+                    onProducts = { navController.navigate(AppScreen.product.name) },
+                    onCart = { navController.navigate(AppScreen.cart.name) },
+                    onAccount = { navController.navigate(AppScreen.account.name) }
                 )
             }
         }
+    } else {
+        // 📱 Portrait Layout (same as before)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
+        ) {
+            Column {
+                Text("Discover", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "Welcome, $name",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
-        SectionTitle("Quick Actions")
-        QuickActionsRow(
-            onProducts = { navController.navigate(AppScreen.product.name) },
-            onCart = { navController.navigate(AppScreen.cart.name) },
-            onAccount = { navController.navigate(AppScreen.account.name) }
-        )
+            HomeVideoBanner()
+
+            SectionTitle("Categories", onSeeAll = { navController.navigate(AppScreen.product.name) })
+            CategoryIconRow(onClick = { navController.navigate(AppScreen.product.name) })
+
+            if (hot?.error != null && featured.isEmpty()) {
+                AssistChip(onClick = {}, label = { Text("Showing offline products: ${hot.error}") })
+            }
+
+            SectionTitle("Hot Sellers")
+            when {
+                hot == null || hot.isLoading -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(200.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+
+                featured.isNotEmpty() -> {
+                    FeaturedCarousel(
+                        items = featured,
+                        onView = { p ->
+                            navController.currentBackStackEntry?.savedStateHandle?.set("productId", p.id)
+                            navController.navigate(AppScreen.productdescription.name)
+                        }
+                    )
+                }
+            }
+
+            SectionTitle("Quick Actions")
+            QuickActionsRow(
+                onProducts = { navController.navigate(AppScreen.product.name) },
+                onCart = { navController.navigate(AppScreen.cart.name) },
+                onAccount = { navController.navigate(AppScreen.account.name) }
+            )
+        }
     }
 }
 
@@ -233,7 +314,6 @@ private fun CategoryIconRow(onClick: (String) -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.clickable { onClick(label) }
             ) {
-                // ✅ Perfectly circular images
                 Surface(
                     shape = CircleShape,
                     color = Color(0xFFF8BBD0).copy(alpha = 0.3f),
@@ -247,8 +327,8 @@ private fun CategoryIconRow(onClick: (String) -> Unit) {
                         contentDescription = label,
                         modifier = Modifier
                             .fillMaxSize()
-                            .clip(CircleShape), // keeps image perfectly circular
-                        contentScale = ContentScale.Crop // fits image correctly inside circle
+                            .clip(CircleShape),
+                        contentScale = ContentScale.Crop
                     )
                 }
                 Spacer(Modifier.height(6.dp))
@@ -264,10 +344,9 @@ private fun FeaturedCarousel(items: List<Product>, onView: (Product) -> Unit) {
     val state = rememberLazyListState()
     var listSize by remember { mutableStateOf(IntSize.Zero) }
 
-    // ✅ Reduced spacing between cards here ↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓
     LazyRow(
         state = state,
-        horizontalArrangement = Arrangement.spacedBy(4.dp), // 👈 tighter gap (was 8.dp)
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         contentPadding = PaddingValues(horizontal = 8.dp),
         modifier = Modifier
             .fillMaxWidth()
