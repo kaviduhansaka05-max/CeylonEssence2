@@ -1,5 +1,6 @@
 package com.example.ceylonessence.screens
 
+import android.content.res.Configuration
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -14,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -44,7 +46,7 @@ fun ProductDescriptionPage(navController: NavHostController) {
     // 🚀 Load product + extra info from GitHub
     LaunchedEffect(id) {
         if (id == null) {
-            error = "No product id"
+            error = "No product ID"
             loading = false
             return@LaunchedEffect
         }
@@ -54,7 +56,7 @@ fun ProductDescriptionPage(navController: NavHostController) {
             .onFailure { error = it.message ?: "Failed to load product" }
         loading = false
 
-        // Fetch external info (shared for all)
+        // Fetch external info (shared JSON)
         extraInfo = ExternalDescriptions.fetch()
     }
 
@@ -62,44 +64,105 @@ fun ProductDescriptionPage(navController: NavHostController) {
         loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
         }
+
         error != null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text("Error: $error", color = MaterialTheme.colorScheme.error)
         }
+
         product != null -> {
             val p = product!!
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
+            val config = LocalConfiguration.current
+            val isLandscape = config.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+            if (isLandscape) {
+                // 💻 LANDSCAPE MODE: image left, scrollable content right
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    IconButton(onClick = { navController.navigateUp() }) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        p.name,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
-                Surface(shape = RoundedCornerShape(20.dp), tonalElevation = 6.dp) {
-                    ProductImage(
-                        raw = p.image_url,
+                    // Left Image Panel
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        tonalElevation = 6.dp,
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .height(320.dp),
-                        contentScale = ContentScale.Crop
-                    )
-                }
+                            .weight(0.6f)
+                            .fillMaxHeight()
+                    ) {
+                        ProductImage(
+                            raw = p.image_url,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                    }
 
-                ProductInfoSection(p, navController, extraInfo)
+                    // Right Scrollable Info Panel
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState())
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                IconButton(onClick = { navController.navigateUp() }) {
+                                    Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
+                                }
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    p.name,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+
+                            ProductInfoSection(p, navController, extraInfo)
+                        }
+                    }
+                }
+            } else {
+                // 📱 PORTRAIT MODE: image top, scroll content below
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        IconButton(onClick = { navController.navigateUp() }) {
+                            Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            p.name,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        tonalElevation = 6.dp
+                    ) {
+                        ProductImage(
+                            raw = p.image_url,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(320.dp),
+                            contentScale = ContentScale.Crop
+                        )
+                    }
+
+                    ProductInfoSection(p, navController, extraInfo)
+                }
             }
         }
     }
@@ -130,7 +193,10 @@ private fun ProductInfoSection(
             }
 
             // Wishlist toggle
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 Checkbox(
                     checked = inWishlist,
                     onCheckedChange = {
@@ -142,11 +208,18 @@ private fun ProductInfoSection(
                         }
                     }
                 )
-                Text(if (inWishlist) "In Wishlist" else "Add to Wishlist", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    if (inWishlist) "In Wishlist" else "Add to Wishlist",
+                    style = MaterialTheme.typography.bodyMedium
+                )
             }
 
             if (debugMsg.isNotEmpty()) {
-                Text(text = debugMsg, color = Color.Gray, style = MaterialTheme.typography.labelSmall)
+                Text(
+                    text = debugMsg,
+                    color = Color.Gray,
+                    style = MaterialTheme.typography.labelSmall
+                )
             }
 
             // Price
@@ -171,15 +244,10 @@ private fun ProductInfoSection(
                 }
             }
 
-            // 🧴 External info section (shared JSON)
+            // External JSON info (cleaned)
             if (extra != null) {
                 Spacer(Modifier.height(8.dp))
                 Divider(thickness = 1.dp, color = Color(0x33FFFFFF))
-                Text(
-                    "Product Details (from GitHub JSON)",
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = MaterialTheme.colorScheme.primary
-                )
                 if (extra.ingredients.isNotEmpty()) {
                     Text("Ingredients:", fontWeight = FontWeight.SemiBold)
                     extra.ingredients.forEach {
@@ -196,28 +264,30 @@ private fun ProductInfoSection(
                 }
             }
 
-            // Buttons row
+            // Add to cart button (no Buy Now)
             Spacer(Modifier.height(8.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(
-                    onClick = {
-                        CartStore.add(ctx, p, qty = 1)
-                        Toast.makeText(ctx, "Added to cart", Toast.LENGTH_SHORT).show()
-                    },
-                    shape = RoundedCornerShape(24.dp),
-                    modifier = Modifier.weight(1f).height(44.dp)
-                ) { Text("Add to Cart") }
-
-                Button(
-                    onClick = { /* TODO buy-now */ },
-                    shape = RoundedCornerShape(24.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE53955), contentColor = Color.White),
-                    modifier = Modifier.weight(1f).height(44.dp)
-                ) { Text("Buy Now") }
+            Button(
+                onClick = {
+                    CartStore.add(ctx, p, qty = 1)
+                    Toast.makeText(ctx, "Added to cart", Toast.LENGTH_SHORT).show()
+                },
+                shape = RoundedCornerShape(24.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFFE53955),
+                    contentColor = Color.White
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(44.dp)
+            ) {
+                Text("Add to Cart")
             }
 
             // Back button
-            TextButton(onClick = { navController.popBackStack() }, modifier = Modifier.align(Alignment.Start)) {
+            TextButton(
+                onClick = { navController.popBackStack() },
+                modifier = Modifier.align(Alignment.Start)
+            ) {
                 Text("Back to Products")
             }
         }

@@ -2,6 +2,7 @@ package com.example.ceylonessence.screens
 
 import android.Manifest
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.provider.MediaStore
@@ -14,8 +15,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -25,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -46,6 +50,9 @@ fun MyaccountView(
     mainActivity: FragmentActivity
 ) {
     val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
     val userName = state.user?.name?.ifBlank { "Guest User" } ?: "Guest User"
     val userEmail = state.user?.email?.ifBlank { "guest@example.com" } ?: "guest@example.com"
 
@@ -70,118 +77,216 @@ fun MyaccountView(
         }
     }
 
-    // Load cached image when user logs in
     LaunchedEffect(userEmail) {
         val cached = loadProfileImageFromCache(context, userEmail)
         if (cached != null) profileBitmap = cached
     }
 
-    // Request permissions
     LaunchedEffect(Unit) {
         cameraPermission.launch(Manifest.permission.CAMERA)
         galleryPermission.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-    ) {
-        // 🔺 Header Section
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(320.dp)
-                .background(Color(0xFFE53955)),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(
-                    modifier = Modifier
-                        .size(130.dp)
-                        .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.25f))
-                        .clickable { showDialog = true },
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (profileBitmap != null) {
-                        Image(
-                            bitmap = profileBitmap!!.asImageBitmap(),
-                            contentDescription = "Profile Photo",
-                            modifier = Modifier.size(130.dp)
-                        )
-                    } else {
-                        Icon(
-                            Icons.Default.Person,
-                            contentDescription = "Profile",
-                            tint = Color.White,
-                            modifier = Modifier.size(72.dp)
+    if (isLandscape) {
+        Row(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+            // 🔴 Fixed Left Header
+            Box(
+                modifier = Modifier
+                    .weight(0.45f)
+                    .fillMaxHeight()
+                    .padding(12.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(Color(0xFFE53955)),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(
+                        modifier = Modifier
+                            .size(130.dp)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.25f))
+                            .clickable { showDialog = true },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (profileBitmap != null) {
+                            Image(
+                                bitmap = profileBitmap!!.asImageBitmap(),
+                                contentDescription = "Profile Photo",
+                                modifier = Modifier.size(130.dp)
+                            )
+                        } else {
+                            Icon(
+                                Icons.Default.Person,
+                                contentDescription = "Profile",
+                                tint = Color.White,
+                                modifier = Modifier.size(72.dp)
+                            )
+                        }
+                    }
+
+                    if (showDialog) {
+                        showImagePickerDialog(
+                            onCameraClick = {
+                                takePicture.launch(null)
+                                showDialog = false
+                            },
+                            onGalleryClick = {
+                                pickImage.launch("image/*")
+                                showDialog = false
+                            }
                         )
                     }
-                }
 
-                if (showDialog) {
-                    showImagePickerDialog(
-                        onCameraClick = {
-                            takePicture.launch(null)
-                            showDialog = false
-                        },
-                        onGalleryClick = {
-                            pickImage.launch("image/*")
-                            showDialog = false
-                        }
-                    )
+                    Spacer(Modifier.height(12.dp))
+                    Text(userName, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(userEmail, fontSize = 14.sp, color = Color.White.copy(alpha = 0.85f))
                 }
+            }
 
+            // ⚙️ Scrollable Right Content
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
                 Spacer(Modifier.height(12.dp))
-                Text(text = userName, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                Text(text = userEmail, fontSize = 14.sp, color = Color.White.copy(alpha = 0.85f))
+                AccountOption(Icons.Default.Person, "Profile Details", "View and edit your personal info") {
+                    navController.navigate(AppScreen.profile_details.name)
+                }
+                AccountOption(Icons.Default.Payment, "Payment Methods", "Securely manage your payment options") {
+                    showFingerprintPrompt(mainActivity, context, navController)
+                }
+                AccountOption(Icons.Default.ShoppingBag, "Order Details", "Track and manage your orders") {
+                    navController.navigate(AppScreen.order_details.name)
+                }
+                AccountOption(Icons.Default.Favorite, "Favourites", "View your favourite products") {
+                    navController.navigate(AppScreen.wishlist.name)
+                }
+
+                Spacer(Modifier.height(20.dp))
+
+                Button(
+                    onClick = onLogout,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFFE53955),
+                        contentColor = Color.White
+                    ),
+                    shape = RoundedCornerShape(24.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp)
+                ) {
+                    Icon(Icons.Default.Logout, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Logout", fontWeight = FontWeight.Bold)
+                }
             }
         }
-
-        Spacer(Modifier.height(24.dp))
-
-        // ⚙️ Account Options
+    } else {
+        // 📱 Portrait
         Column(
             modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
         ) {
-            AccountOption(Icons.Default.Person, "Profile Details", "View and edit your personal info") {
-                navController.navigate(AppScreen.profile_details.name)
+            // 🔺 Header with Rounded Borders
+            Box(
+                modifier = Modifier
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .fillMaxWidth()
+                    .height(360.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(Color(0xFFE53955)),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(
+                        modifier = Modifier
+                            .size(130.dp)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.25f))
+                            .clickable { showDialog = true },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (profileBitmap != null) {
+                            Image(
+                                bitmap = profileBitmap!!.asImageBitmap(),
+                                contentDescription = "Profile Photo",
+                                modifier = Modifier.size(130.dp)
+                            )
+                        } else {
+                            Icon(
+                                Icons.Default.Person,
+                                contentDescription = "Profile",
+                                tint = Color.White,
+                                modifier = Modifier.size(72.dp)
+                            )
+                        }
+                    }
+
+                    if (showDialog) {
+                        showImagePickerDialog(
+                            onCameraClick = {
+                                takePicture.launch(null)
+                                showDialog = false
+                            },
+                            onGalleryClick = {
+                                pickImage.launch("image/*")
+                                showDialog = false
+                            }
+                        )
+                    }
+
+                    Spacer(Modifier.height(12.dp))
+                    Text(userName, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(userEmail, fontSize = 14.sp, color = Color.White.copy(alpha = 0.85f))
+                }
             }
 
-            AccountOption(Icons.Default.Payment, "Payment Methods", "Securely manage your payment options") {
-                showFingerprintPrompt(mainActivity, context, navController)
-            }
-            AccountOption(Icons.Default.ShoppingBag, "Order Details", "Track and manage your orders") {
-                navController.navigate(AppScreen.order_details.name)
-            }
-            // ❤️ Favourites instead of App Settings
-            AccountOption(Icons.Default.Favorite, "Favourites", "View your favourite products") {
-                navController.navigate(AppScreen.wishlist.name)
-            }
-        }
+            Spacer(Modifier.height(24.dp))
 
-        Spacer(Modifier.weight(1f))
+            // ⚙️ Options
+            Column(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                AccountOption(Icons.Default.Person, "Profile Details", "View and edit your personal info") {
+                    navController.navigate(AppScreen.profile_details.name)
+                }
+                AccountOption(Icons.Default.Payment, "Payment Methods", "Securely manage your payment options") {
+                    showFingerprintPrompt(mainActivity, context, navController)
+                }
+                AccountOption(Icons.Default.ShoppingBag, "Order Details", "Track and manage your orders") {
+                    navController.navigate(AppScreen.order_details.name)
+                }
+                AccountOption(Icons.Default.Favorite, "Favourites", "View your favourite products") {
+                    navController.navigate(AppScreen.wishlist.name)
+                }
+            }
 
-        // 🚪 Logout Button
-        Button(
-            onClick = onLogout,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFFE53955),
-                contentColor = Color.White
-            ),
-            shape = RoundedCornerShape(24.dp),
-            modifier = Modifier
-                .padding(horizontal = 16.dp, vertical = 20.dp)
-                .fillMaxWidth()
-                .height(50.dp)
-        ) {
-            Icon(Icons.Default.Logout, contentDescription = null)
-            Spacer(Modifier.width(8.dp))
-            Text("Logout", fontWeight = FontWeight.Bold)
+            Spacer(Modifier.weight(1f))
+
+            Button(
+                onClick = onLogout,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFFE53955),
+                    contentColor = Color.White
+                ),
+                shape = RoundedCornerShape(24.dp),
+                modifier = Modifier
+                    .padding(horizontal = 16.dp, vertical = 20.dp)
+                    .fillMaxWidth()
+                    .height(50.dp)
+            ) {
+                Icon(Icons.Default.Logout, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text("Logout", fontWeight = FontWeight.Bold)
+            }
         }
     }
 }
@@ -230,9 +335,7 @@ fun showFingerprintPrompt(activity: FragmentActivity, context: Context, navContr
 private fun saveProfileImageToCache(context: Context, bitmap: Bitmap, email: String) {
     try {
         val file = File(context.cacheDir, "profile_${email.hashCode()}.jpg")
-        FileOutputStream(file).use { out ->
-            bitmap.compress(Bitmap.CompressFormat.JPEG, 90, out)
-        }
+        FileOutputStream(file).use { out -> bitmap.compress(Bitmap.CompressFormat.JPEG, 90, out) }
     } catch (e: Exception) {
         e.printStackTrace()
     }

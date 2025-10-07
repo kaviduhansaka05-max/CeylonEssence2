@@ -38,14 +38,37 @@ fun LoginScreen(
 
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var localError by remember { mutableStateOf<String?>(null) }
+
+    // 🧩 Clean error message for backend
+    val displayError = remember(state.error, localError) {
+        when {
+            !localError.isNullOrEmpty() -> localError
+            state.error?.contains("422", ignoreCase = true) == true -> "Invalid credentials. Please try again."
+            state.error?.contains("401", ignoreCase = true) == true -> "Invalid credentials. Please try again."
+            state.error?.contains("unauthorized", ignoreCase = true) == true -> "Invalid credentials. Please try again."
+            state.error?.isNotBlank() == true -> "Something went wrong. Please try again."
+            else -> null
+        }
+    }
 
     val config = LocalConfiguration.current
     val isLandscape = config.orientation == Configuration.ORIENTATION_LANDSCAPE
 
+    // 🔹 Login handler with empty input validation
+    fun handleLogin() {
+        if (email.trim().isEmpty() || password.trim().isEmpty()) {
+            localError = "Inputs are empty. Please fill all fields."
+        } else {
+            localError = null
+            onLogin(email.trim(), password.trim())
+        }
+    }
+
     if (isLandscape) {
-        // 🌄 LANDSCAPE MODE: Split screen
+        // 🌄 LANDSCAPE MODE
         Row(Modifier.fillMaxSize()) {
-            // Left Image Panel
+            // Left background
             Box(
                 modifier = Modifier
                     .weight(0.6f)
@@ -64,7 +87,7 @@ fun LoginScreen(
                 )
             }
 
-            // Right Form Panel
+            // Right panel
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -86,6 +109,7 @@ fun LoginScreen(
 
                     Spacer(modifier = Modifier.height(40.dp))
 
+                    // Email
                     OutlinedTextField(
                         value = email,
                         onValueChange = { email = it },
@@ -103,6 +127,7 @@ fun LoginScreen(
 
                     Spacer(modifier = Modifier.height(16.dp))
 
+                    // Password
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
@@ -122,7 +147,7 @@ fun LoginScreen(
                     Spacer(modifier = Modifier.height(24.dp))
 
                     Button(
-                        onClick = { onLogin(email.trim(), password) },
+                        onClick = { handleLogin() },
                         enabled = !state.isLoading,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -150,9 +175,10 @@ fun LoginScreen(
                         )
                     }
 
-                    state.error?.let {
+                    // 🔴 Show error
+                    displayError?.let {
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text(it, color = MaterialTheme.colorScheme.error)
+                        Text(it, color = Color(0xFFFF5252), fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -228,7 +254,7 @@ fun LoginScreen(
                 Spacer(modifier = Modifier.height(24.dp))
 
                 Button(
-                    onClick = { onLogin(email.trim(), password) },
+                    onClick = { handleLogin() },
                     enabled = !state.isLoading,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -256,9 +282,10 @@ fun LoginScreen(
                     )
                 }
 
-                state.error?.let {
+                // 🚫 Friendly error message
+                displayError?.let {
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text(it, color = MaterialTheme.colorScheme.error)
+                    Text(it, color = Color(0xFFFF5252), fontWeight = FontWeight.SemiBold)
                 }
             }
         }
